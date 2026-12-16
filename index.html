@@ -69,6 +69,13 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
 #toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:99px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
 [hidden]{display:none!important}
+.wa{background:#1f8fff;color:#fff!important}
+.grown{margin-top:40px;color:var(--soft);font-size:16px}
+.grown summary{min-height:44px;cursor:pointer}
+.grown label{display:block;margin:6px 0}
+.grow-row{display:flex;gap:8px;flex-wrap:wrap}
+.grow-row input{flex:1 1 220px;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.grow-row button{border:0;border-radius:12px;padding:0 20px;min-height:44px;background:var(--ink);color:var(--bg);font-weight:700}
 .item.off{opacity:.4;filter:grayscale(1)}
 .streak{display:block;font-size:18px;font-weight:700;background:#fff3;border-radius:99px;padding:2px 14px;margin-top:4px}
 .badge{text-align:center;border-radius:24px;padding:18px 12px;margin-bottom:16px;background:var(--sun);color:#2a1f10;position:relative;overflow:hidden}
@@ -94,6 +101,11 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
       <button id="pC" data-k="Chloe"><span>👧</span>Chloe</button>
       <button id="pA" data-k="Alex"><span>👦</span>Alex</button>
     </div>
+    <details class="grown"><summary>Grown-up settings</summary>
+      <label for="to">Send orders to (phone number or Apple ID email, saved only on this iPad)</label>
+      <div class="grow-row"><input id="to" type="text" inputmode="email" autocomplete="off" placeholder="+852 ..."><button id="saveTo">Save</button></div>
+      <p id="toMsg"></p>
+    </details>
   </div>
 
   <div id="s2" hidden>
@@ -109,12 +121,12 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
       <div id="tRows"></div>
       <p id="tStars" style="font-size:22px;font-weight:800;margin:14px 0 0"></p>
       <div class="acts">
-        <a class="btn wa" id="waWeb" href="#" target="_blank" rel="noopener">💬 Send to Auntie</a>
+        <a class="btn wa" id="waWeb" href="#">💬 Send to Auntie</a>
         <button class="sec" id="shareBtn">📤 Share another way</button>
         <button class="sec" id="copyBtn">📋 Copy order</button>
         <button class="sec" id="back">✏️ Change my order</button>
       </div>
-      <p class="note"><b>Last step:</b> WhatsApp opens. Tap the family group, then tap the green <b>Send</b> arrow. The order isn't sent until you do.</p>
+      <p class="note"><b>Last step:</b> Messages opens with your order ready. Tap the blue <b>Send</b> arrow. The order isn't sent until you do.</p>
     </div>
   </div>
 </main>
@@ -275,18 +287,25 @@ $('review').addEventListener('click',()=>{
   $('badge').innerHTML=t>=GOAL
    ? F.map((f,n)=>`<span class="conf" style="left:${n*12+4}%;animation-delay:${(n%4)*.5}s">${f}</span>`).join('')+`<span class="big">🏆</span><h3>Breakfast Champion!</h3><p>${t} points. ${who} wins today!</p>`
    : `<span class="big">🌱</span><h3>${t} points!</h3><p>Swap in a ★★★ food to reach ${GOAL} and win, or send it as it is.</p>`;
-  $('waWeb').href='https://wa.me/?text='+encodeURIComponent(msg());
+  $('waWeb').href='sms:'+getTo()+'&body='+encodeURIComponent(msg());
   show('s3');
 });
 $('back').addEventListener('click',()=>show('s2'));
 $('waWeb').addEventListener('click',saveWin);
+function getTo(){try{return localStorage.getItem('bk_to')||''}catch{return ''}}
+$('to').value=getTo();
+$('saveTo').addEventListener('click',()=>{
+  const v=$('to').value.trim().replace(/[^0-9+@._a-zA-Z-]/g,'');
+  try{localStorage.setItem('bk_to',v);$('toMsg').textContent=v?'Saved. Orders will go to '+v+'.':'Cleared. Kids will pick who to send to.'}
+  catch{$('toMsg').textContent='Could not save on this browser.'}
+});
 $('shareBtn').addEventListener('click',async()=>{
   if(!navigator.share){toast('Sharing isn\'t available here. Use the green button.');return}
   try{await navigator.share({text:msg()})}
   catch(err){if(err&&err.name!=='AbortError')toast('Sharing isn\'t available here. Use the green button.')}
 });
 $('copyBtn').addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(msg());toast('Copied! Paste it in WhatsApp.')}
+  try{await navigator.clipboard.writeText(msg());toast('Copied! Paste it in Messages.')}
   catch{toast('Couldn\'t copy. Use the green button.')}
 });
 }
