@@ -69,6 +69,9 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
 #toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:99px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
 [hidden]{display:none!important}
+.who .av{width:130px;height:130px;background:#fff;border-radius:50%;border:5px solid #fff}
+.av.sm{width:30px;height:30px;vertical-align:middle;background:#fff;border-radius:50%}
+.who button>span{display:block;line-height:0}
 .badge-new{position:absolute;top:-12px;left:10px;background:var(--tom);color:#fff;font-weight:800;font-size:15px;border-radius:99px;padding:2px 12px;transform:rotate(-4deg);box-shadow:0 3px 0 #0003;animation:wig 1.6s ease-in-out infinite}
 .item.isnew{border-color:var(--tom);margin-top:8px}
 @keyframes wig{50%{transform:rotate(4deg) scale(1.08)}}
@@ -105,8 +108,8 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
   <div id="s1">
     <h2>Who is ordering?</h2>
     <div class="who">
-      <button id="pC" data-k="Chloe"><span id="phChloe">👧</span>Chloe</button>
-      <button id="pA" data-k="Alex"><span id="phAlex">👦</span>Alex</button>
+      <button id="pC" data-k="Chloe"><span id="phChloe"></span>Chloe</button>
+      <button id="pA" data-k="Alex"><span id="phAlex"></span>Alex</button>
     </div>
     <details class="grown"><summary>Grown-up settings</summary>
       <label for="to">Send orders to (phone number or Apple ID email, saved only on this iPad)</label>
@@ -289,7 +292,7 @@ function toast(t){setTimeout(()=>$('pts')&&$('pts').classList.remove('bump'),450
 
 document.querySelectorAll('.who button').forEach(b=>b.addEventListener('click',()=>{
   who=b.dataset.k;pick={Sip:[3,0]};
-  $('whoChip').textContent=(who==='Chloe'?'👧 ':'👦 ')+who+' is ordering';
+  $('whoChip').innerHTML=EMO[who].replace('class="av"','class="av sm"')+' '+who+' is ordering';
   update();show('s2');
 }));
 $('swap').addEventListener('click',()=>show('s1'));
@@ -334,12 +337,12 @@ $('saveTo').addEventListener('click',()=>{
   try{localStorage.setItem('bk_to',v);$('toMsg').textContent=v?'Saved. Orders will go to '+v+'.':'Back to the default: '+DEF_TO+'.'}
   catch{$('toMsg').textContent='Could not save on this browser.'}
 });
-const EMO={Chloe:'👧',Alex:'👦'};
+const EMO={Chloe:'<svg viewBox="0 0 100 100" class="av" role="img" aria-label="Chloe"><circle cx="15" cy="56" r="13" fill="#1a1a1a"/><circle cx="85" cy="56" r="13" fill="#1a1a1a"/><circle cx="22" cy="42" r="6" fill="#ff7eb6"/><circle cx="78" cy="42" r="6" fill="#ff7eb6"/><circle cx="50" cy="54" r="31" fill="#f8dcc6"/><ellipse cx="39" cy="58" rx="3.4" ry="4.2" fill="#2a2a2a"/><ellipse cx="61" cy="58" rx="3.4" ry="4.2" fill="#2a2a2a"/><circle cx="32" cy="67" r="5" fill="#f5a0a0" opacity=".55"/><circle cx="68" cy="67" r="5" fill="#f5a0a0" opacity=".55"/><path d="M42 71 Q50 78 58 71" stroke="#b0503f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M19 56 Q17 18 50 18 Q83 18 81 56 Q79 40 70 36 Q60 44 50 38 Q40 44 30 36 Q21 40 19 56Z" fill="#1a1a1a"/></svg>',Alex:'<svg viewBox="0 0 100 100" class="av" role="img" aria-label="Alex"><circle cx="19" cy="58" r="7" fill="#f8dcc6"/><circle cx="81" cy="58" r="7" fill="#f8dcc6"/><circle cx="50" cy="54" r="31" fill="#f8dcc6"/><ellipse cx="39" cy="58" rx="3.4" ry="4.2" fill="#2a2a2a"/><ellipse cx="61" cy="58" rx="3.4" ry="4.2" fill="#2a2a2a"/><circle cx="32" cy="67" r="5" fill="#f5a0a0" opacity=".55"/><circle cx="68" cy="67" r="5" fill="#f5a0a0" opacity=".55"/><path d="M42 71 Q50 78 58 71" stroke="#b0503f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M19 54 Q16 17 50 16 Q84 17 81 54 Q79 38 72 34 L66 41 L60 32 L52 40 L44 31 L37 40 L30 34 Q21 38 19 54Z" fill="#1a1a1a"/></svg>'};
 function showPhotos(){
   ['Chloe','Alex'].forEach(k=>{
     let u='';try{u=localStorage.getItem('bk_photo_'+k)||''}catch{}
     const el=$('ph'+k);
-    if(u&&u.startsWith('data:image/')){el.innerHTML='';const im=new Image();im.src=u;im.alt=k;el.append(im)}else el.textContent=EMO[k];
+    if(u&&u.startsWith('data:image/')){el.innerHTML='';const im=new Image();im.src=u;im.alt=k;el.append(im)}else el.innerHTML=EMO[k];
   });
 }
 showPhotos();
