@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakfast order</title>
+<meta name="claude:search" content="A kid-friendly breakfast order form like a hotel room-service card. A child picks their name, then taps one food from each of four groups, sees stars for how well each choice helps them grow, and sends the finished order to a family chat. Big colourful tiles with food pictures, a star meter and a goal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6e0,#1e1a12);--card:light-dark(#ffffff,#2b261b);--ink:light-dark(#2a1f10,#fbf1dc);--soft:light-dark(#6b5a3d,#c9b894);
+--sun:#ffb300;--tom:#e8492f;--leaf:#2e9e4f;--sky:#1f7fd1;--line:light-dark(#efdfb8,#4a412d);
+--g:light-dark(#dff3e4,#1f3a27);--gi:light-dark(#1d6b35,#8fe0a8);--y:light-dark(#fff0bf,#3d3417);--yi:light-dark(#8a6400,#ffd76a);--r:light-dark(#ffe0d9,#45221b);--ri:light-dark(#b0321c,#ffab98)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Baloo 2",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,a.btn{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+header{background:var(--sun);color:#2a1f10;padding:20px 20px 24px}
+header div{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
+h1{margin:0;font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800}
+#date{font-size:20px;font-weight:700;background:#fff8;border-radius:99px;padding:4px 16px}
+main{max-width:1100px;margin:auto;padding:20px 16px 150px}
+h2{font-size:30px;line-height:1.1;margin:8px 0 14px}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.who button{border:0;border-radius:28px;padding:28px 12px;font-size:34px;font-weight:800;color:#fff;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 0 #0002}
+.who button span{font-size:88px;line-height:1}
+.who button:active{transform:translateY(4px);box-shadow:0 2px 0 #0002}
+#pC{background:#d9488f}#pA{background:var(--sky)}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:6px 16px;font-weight:700}
+.link{border:0;background:none;text-decoration:underline;color:var(--soft);min-height:44px}
+section{margin-top:22px}
+section h3{font-size:26px;margin:0 0 2px;display:flex;align-items:center;gap:10px}
+section h3 small{font-size:16px;font-weight:500;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px;margin-top:10px}
+.item{border:3px solid var(--line);background:var(--card);border-radius:22px;padding:12px 12px 14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:200px;position:relative}
+.item .e{font-size:54px;line-height:1.1}
+.item b{font-size:20px;line-height:1.15}
+.item .st{font-size:20px;letter-spacing:1px;color:var(--sun)}
+.item .st i{font-style:normal;opacity:.25;color:var(--soft)}
+.item .why{font-size:15px;line-height:1.3;color:var(--soft)}
+.tag{align-self:flex-start;font-size:13px;font-weight:700;border-radius:99px;padding:1px 10px}
+.t3{background:var(--g);color:var(--gi)}.t2{background:var(--y);color:var(--yi)}.t1{background:var(--r);color:var(--ri)}
+.item[aria-pressed=true]{border-color:var(--leaf);box-shadow:0 0 0 3px var(--leaf) inset;background:light-dark(#f0fbf3,#1d3324)}
+.item[aria-pressed=true]::after{content:"✓";position:absolute;top:8px;right:10px;width:36px;height:36px;border-radius:50%;background:var(--leaf);color:#fff;font-weight:800;display:grid;place-items:center;font-size:22px}
+.dock{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:3px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.dock>div{max-width:1100px;margin:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.meter{flex:1 1 260px}
+.meter p{margin:0;font-weight:700;font-size:17px}
+.track{height:18px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px;position:relative}
+.fill{height:100%;background:var(--sun);border-radius:99px;transition:width .3s}
+.goal{position:absolute;top:0;bottom:0;width:3px;background:var(--ink);opacity:.5}
+.go{border:0;border-radius:20px;background:var(--leaf);color:#fff;font-weight:800;font-size:24px;padding:12px 28px;min-height:64px;box-shadow:0 5px 0 #0003}
+.go:disabled{background:var(--line);color:var(--soft);box-shadow:none}
+.hint{flex-basis:100%;margin:0;font-size:16px;color:var(--soft)}
+.hint:empty{display:none}
+.ticket{background:var(--card);border:3px dashed var(--line);border-radius:26px;padding:22px;max-width:620px;margin:auto}
+.ticket h2{margin-top:0}
+.row{display:flex;gap:14px;align-items:center;padding:10px 0;border-bottom:2px solid var(--line);font-size:20px}
+.row span{font-size:40px}
+.row em{font-style:normal;color:var(--soft);font-size:15px;display:block}
+.acts{display:grid;gap:12px;margin-top:18px}
+a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;border-radius:20px;min-height:64px;font-weight:800;font-size:22px;border:0}
+.wa{background:#25d366;color:#08311a!important;box-shadow:0 5px 0 #0003}
+.sec{background:var(--bg);border:2px solid var(--line)!important;font-size:18px!important;min-height:52px!important}
+.note{background:var(--y);color:var(--ink);border-radius:16px;padding:12px 16px;font-size:16px;margin-top:16px}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:99px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+[hidden]{display:none!important}
+.item.off{opacity:.4;filter:grayscale(1)}
+.streak{display:block;font-size:18px;font-weight:700;background:#fff3;border-radius:99px;padding:2px 14px;margin-top:4px}
+.badge{text-align:center;border-radius:24px;padding:18px 12px;margin-bottom:16px;background:var(--sun);color:#2a1f10;position:relative;overflow:hidden}
+.badge .big{font-size:80px;line-height:1;display:block;animation:pop .6s ease-out}
+.badge h3{margin:6px 0 0;font-size:34px;line-height:1.05}
+.badge p{margin:4px 0 0;font-size:18px;font-weight:700}
+.badge.near{background:var(--g);color:var(--ink)}
+.conf{position:absolute;top:-20px;font-size:26px;animation:fall 2.4s linear infinite}
+@keyframes pop{0%{transform:scale(.2) rotate(-20deg)}70%{transform:scale(1.2) rotate(8deg)}100%{transform:none}}
+@keyframes fall{to{transform:translateY(260px) rotate(360deg)}}
+.dock.win{background:light-dark(#e9f8ee,#1d3324);border-top-color:var(--leaf)}
+#pts{display:inline-block}
+#pts.bump{animation:pop .4s}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.conf{display:none}}
+</style>
+</head>
+<body>
+<header><div><h1>Breakfast order</h1><span id="date">for tomorrow</span></div></header>
+<main>
+  <div id="s1">
+    <h2>Who is ordering?</h2>
+    <div class="who">
+      <button id="pC" data-k="Chloe"><span>👧</span>Chloe</button>
+      <button id="pA" data-k="Alex"><span>👦</span>Alex</button>
+    </div>
+  </div>
+
+  <div id="s2" hidden>
+    <div class="bar"><span class="chip" id="whoChip"></span><button class="link" id="swap">Not you? Switch</button></div>
+    <h2>Score 7 points to win today! 🏆</h2>
+    <div id="menu"></div>
+  </div>
+
+  <div id="s3" hidden>
+    <div class="ticket">
+      <div id="badge"></div>
+      <h2 id="tTitle"></h2>
+      <div id="tRows"></div>
+      <p id="tStars" style="font-size:22px;font-weight:800;margin:14px 0 0"></p>
+      <div class="acts">
+        <a class="btn wa" id="waWeb" href="#" target="_blank" rel="noopener">💬 Send to Auntie</a>
+        <button class="sec" id="shareBtn">📤 Share another way</button>
+        <button class="sec" id="copyBtn">📋 Copy order</button>
+        <button class="sec" id="back">✏️ Change my order</button>
+      </div>
+      <p class="note"><b>Last step:</b> WhatsApp opens. Tap the family group, then tap the green <b>Send</b> arrow. The order isn't sent until you do.</p>
+    </div>
+  </div>
+</main>
+
+<div class="dock" id="dock" hidden><div>
+  <div class="meter">
+    <p id="mText"></p>
+    <div class="track"><div class="fill" id="fill"></div><div class="goal" id="goalMark"></div></div>
+  </div>
+  <button class="go" id="review" disabled>Done 👍</button>
+  <p class="hint" id="hint"></p>
+</div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const MENU=[
+ {k:'Power',ic:'💪',sub:'protein to grow muscles',items:[
+  ['Boiled egg','🥚',3,'Building blocks for strong muscles'],
+  ['Egg and cheese scramble','🍳',3,'Eggs plus cheese: double muscle power'],
+  ['Yoghurt','🥣',2,'Protein and calcium for bones, best unsweetened'],
+  ['Peanut butter sandwich (half a slice)','🥜',2,'Peanut power that lasts all morning'] ]},
+ {k:'Fuel',ic:'⚡',sub:'energy for your busy brain',items:[
+  ['Overnight oats with chia and seeds','🌾',3,'Slow energy that lasts until lunch'],
+  ['Weetbix with milk','🥛',2,'Whole grain to keep you going'],
+  ['Toast squares (half a slice)','🍞',2,'Quick energy, add butter for more'],
+  ['Cereal with milk','🥣',1,'Yummy, but the energy runs out fast'] ]},
+ {k:'Fresh',ic:'🍓',sub:'fruit to keep you healthy',items:[
+  ['Banana','🍌',3,'Quick energy and happy muscles'],
+  ['Berries','🫐',3,'Tiny superheroes that fight germs'],
+  ['Surprise fruit (whatever we have)','🍊',2,'A fruity surprise from the kitchen'] ]},
+ {k:'Sip',ic:'🥤',sub:'a drink to grow tall',items:[
+  ['Cup of milk','🥛',3,'Calcium to grow tall bones'] ]}
+];
+const TAG={3:['+3 points','t3'],2:['+2 points','t2'],1:['+1 point','t1']};
+const GOAL=7,MAX=12;
+const $=id=>document.getElementById(id);
+let who=null,pick={};
+
+// Tomorrow in Hong Kong (UTC+8)
+const hk=new Date(Date.now()+8*3600e3+24*3600e3);
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dateTxt=`${DAYS[hk.getUTCDay()]} ${hk.getUTCDate()} ${MON[hk.getUTCMonth()]}`;
+$('date').textContent='For '+dateTxt;
+
+const stars=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
+$('menu').innerHTML=MENU.map((c,ci)=>`<section><h3>${c.ic} ${c.k} <small id="sub${ci}">${c.sub}</small></h3><div class="grid">${
+ c.items.map((it,ii)=>`<button class="item" aria-pressed="false" data-c="${ci}" data-i="${ii}"><span class="e">${it[1]}</span><b>${it[0]}</b><span class="st" aria-label="${it[2]} points">${stars(it[2])}</span><span class="tag ${TAG[it[2]][1]}">${TAG[it[2]][0]}</span><span class="why">${it[3]}</span></button>`).join('')
+}</div></section>`).join('');
+$('goalMark').style.left=(GOAL/MAX*100)+'%';
+
+const bowl=()=>!!pick.Fuel&&/with milk/.test(MENU[pick.Fuel[0]].items[pick.Fuel[1]][0]);
+function total(){return Object.values(pick).reduce((s,[c,i])=>s+MENU[c].items[i][2],0)+(bowl()?2:0)}
+function threes(){return Object.values(pick).filter(([c,i])=>MENU[c].items[i][2]===3).length}
+
+function check(){
+  const n=Object.keys(pick).length;
+  if(who==='Chloe'){
+    const need=[];
+    if(!pick.Power)need.push('a 💪 Power food');
+    if(!pick.Fuel)need.push('a ⚡ Fuel food');
+    const t=threes();
+    if(t<2)need.push(t===1?'1 more ★★★ food':'2 ★★★ foods');
+    return need.length?'Chloe, your plate still needs '+need.join(' and ')+'. Then you are ready to win!':'';
+  }
+  return n?'':'Pick something yummy to start!';
+}
+
+function update(){
+  document.querySelectorAll('.item').forEach(b=>{
+    const c=MENU[b.dataset.c].k;
+    b.setAttribute('aria-pressed',pick[c]&&pick[c][1]==b.dataset.i?'true':'false');
+    b.classList.toggle('off',c==='Sip'&&bowl());
+  });
+  $('sub3').textContent=bowl()?'milk is already in your bowl, +2 points 🥣':MENU[3].sub;
+  const t=total();
+  $('fill').style.width=Math.min(100,t/MAX*100)+'%';
+  $('fill').style.background=t>=GOAL?'var(--leaf)':'var(--sun)';
+  const left=GOAL-t;
+  $('mText').innerHTML=`<span id="pts">⭐ ${t} points</span> · `+(t>=GOAL?'🏆 You win today!':t===0?'tap a food to score!':left<=2?`so close, ${left} more to win!`:`${left} more to win!`);
+  $('dock').classList.toggle('win',t>=GOAL);
+  const h=check();
+  $('hint').textContent=h;
+  $('review').disabled=!!h;
+}
+
+function show(s){
+  ['s1','s2','s3'].forEach(x=>$(x).hidden=x!==s);
+  $('dock').hidden=s!=='s2';
+  scrollTo(0,0);
+}
+
+function msg(){
+  const lines=[`🍳 Breakfast order for ${dateTxt}`,`Ordered by: ${who}`,''];
+  MENU.forEach(c=>{
+    const p=pick[c.k];
+    lines.push(`${c.ic} ${c.k}: ${p?MENU[p[0]].items[p[1]][0]:c.k==='Sip'&&bowl()?'milk in the bowl':'no thanks'}`);
+  });
+  const t=total();
+  lines.push('',t>=GOAL?`🏆 ${who} scored ${t} points and won breakfast!`:`⭐ ${who} scored ${t} points`);
+  return lines.join('\n');
+}
+
+const dk=`${hk.getUTCFullYear()}-${hk.getUTCMonth()+1}-${hk.getUTCDate()}`;
+const y=new Date(hk.getTime()-24*3600e3),yk=`${y.getUTCFullYear()}-${y.getUTCMonth()+1}-${y.getUTCDate()}`;
+function rec(k){try{return JSON.parse(localStorage.getItem('bk_'+k))||{}}catch{return {}}}
+function saveWin(){
+  if(total()<GOAL)return;
+  const r=rec(who);if(r.last===dk)return;
+  r.streak=r.last===yk?(r.streak||0)+1:1;r.wins=(r.wins||0)+1;r.last=dk;
+  try{localStorage.setItem('bk_'+who,JSON.stringify(r))}catch{}
+  showStreaks();
+}
+function showStreaks(){
+  document.querySelectorAll('.who button').forEach(b=>{
+    const r=rec(b.dataset.k);let s=b.querySelector('.streak');
+    const live=r.last===dk||r.last===yk;
+    if(!r.wins){if(s)s.remove();return}
+    if(!s){s=document.createElement('small');s.className='streak';b.append(s)}
+    s.textContent=(live&&r.streak>1?`🔥 ${r.streak}-day win streak · `:'')+`🏆 ${r.wins} win${r.wins>1?'s':''}`;
+  });
+}
+showStreaks();
+function toast(t){setTimeout(()=>$('pts')&&$('pts').classList.remove('bump'),450);const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)}
+
+document.querySelectorAll('.who button').forEach(b=>b.addEventListener('click',()=>{
+  who=b.dataset.k;pick={};
+  $('whoChip').textContent=(who==='Chloe'?'👧 ':'👦 ')+who+' is ordering';
+  update();show('s2');
+}));
+$('swap').addEventListener('click',()=>show('s1'));
+$('menu').addEventListener('click',e=>{
+  const b=e.target.closest('.item');if(!b)return;
+  const c=+b.dataset.c,i=+b.dataset.i,k=MENU[c].k;
+  if(k==='Sip'&&bowl()){toast('Your milk is already in your bowl! 🥣');return}
+  const before=total();
+  if(pick[k]&&pick[k][1]===i)delete pick[k];else pick[k]=[c,i];
+  if(bowl())delete pick.Sip;
+  update();
+  const t=total();
+  if(t>before){
+    $('pts').classList.add('bump');
+    toast(before<GOAL&&t>=GOAL?'🏆 You hit '+t+'! You win today!':'+'+MENU[c].items[i][2]+' points!');
+  }
+});
+$('review').addEventListener('click',()=>{
+  $('tTitle').textContent=`${who}'s breakfast for ${dateTxt}`;
+  $('tRows').innerHTML=MENU.map(c=>{
+    const p=pick[c.k];if(!p)return c.k==='Sip'&&bowl()?`<div class="row"><span>🥛</span><div>Milk in the bowl<em>${c.ic} ${c.k} · ★★</em></div></div>`:'';
+    const it=MENU[p[0]].items[p[1]];
+    return `<div class="row"><span>${it[1]}</span><div>${it[0]}<em>${c.ic} ${c.k} · ${'★'.repeat(it[2])}</em></div></div>`;
+  }).join('');
+  const t=total();
+  $('tStars').textContent=`⭐ ${t} points`;
+  const F=['🎉','⭐','🍓','🥚','🍌','✨','🎊','🫐'];
+  $('badge').className='badge'+(t>=GOAL?'':' near');
+  $('badge').innerHTML=t>=GOAL
+   ? F.map((f,n)=>`<span class="conf" style="left:${n*12+4}%;animation-delay:${(n%4)*.5}s">${f}</span>`).join('')+`<span class="big">🏆</span><h3>Breakfast Champion!</h3><p>${t} points. ${who} wins today!</p>`
+   : `<span class="big">🌱</span><h3>${t} points!</h3><p>Swap in a ★★★ food to reach ${GOAL} and win, or send it as it is.</p>`;
+  $('waWeb').href='https://wa.me/?text='+encodeURIComponent(msg());
+  show('s3');
+});
+$('back').addEventListener('click',()=>show('s2'));
+$('waWeb').addEventListener('click',saveWin);
+$('shareBtn').addEventListener('click',async()=>{
+  if(!navigator.share){toast('Sharing isn\'t available here. Use the green button.');return}
+  try{await navigator.share({text:msg()})}
+  catch(err){if(err&&err.name!=='AbortError')toast('Sharing isn\'t available here. Use the green button.')}
+});
+$('copyBtn').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(msg());toast('Copied! Paste it in WhatsApp.')}
+  catch{toast('Couldn\'t copy. Use the green button.')}
+});
+}
+</script>
+</body>
+</html>
