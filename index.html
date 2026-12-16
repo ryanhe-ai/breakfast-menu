@@ -292,11 +292,12 @@ $('review').addEventListener('click',()=>{
 });
 $('back').addEventListener('click',()=>show('s2'));
 $('waWeb').addEventListener('click',saveWin);
-function getTo(){try{return localStorage.getItem('bk_to')||''}catch{return ''}}
+const DEF_TO=['ryan.tristan.he','gmail.com'].join('@');
+function getTo(){try{return localStorage.getItem('bk_to')||DEF_TO}catch{return DEF_TO}}
 $('to').value=getTo();
 $('saveTo').addEventListener('click',()=>{
   const v=$('to').value.trim().replace(/[^0-9+@._a-zA-Z-]/g,'');
-  try{localStorage.setItem('bk_to',v);$('toMsg').textContent=v?'Saved. Orders will go to '+v+'.':'Cleared. Kids will pick who to send to.'}
+  try{localStorage.setItem('bk_to',v);$('toMsg').textContent=v?'Saved. Orders will go to '+v+'.':'Back to the default: '+DEF_TO+'.'}
   catch{$('toMsg').textContent='Could not save on this browser.'}
 });
 $('shareBtn').addEventListener('click',async()=>{
