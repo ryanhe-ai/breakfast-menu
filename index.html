@@ -158,7 +158,7 @@ const MENU=[
   ['Banana','🍌',3,'Quick energy and happy muscles'],
   ['Berries','🫐',3,'Tiny superheroes that fight germs'],
   ['Surprise fruit (whatever we have)','🍊',2,'A fruity surprise from the kitchen'] ]},
- {k:'Sip',ic:'🥤',sub:'a drink to grow tall',items:[
+ {k:'Sip',ic:'🥤',sub:'milk every day, to grow tall',items:[
   ['Cup of milk','🥛',3,'Calcium to grow tall bones'] ]}
 ];
 const TAG={3:['+3 points','t3'],2:['+2 points','t2'],1:['+1 point','t1']};
@@ -254,7 +254,7 @@ showStreaks();
 function toast(t){setTimeout(()=>$('pts')&&$('pts').classList.remove('bump'),450);const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)}
 
 document.querySelectorAll('.who button').forEach(b=>b.addEventListener('click',()=>{
-  who=b.dataset.k;pick={};
+  who=b.dataset.k;pick={Sip:[3,0]};
   $('whoChip').textContent=(who==='Chloe'?'👧 ':'👦 ')+who+' is ordering';
   update();show('s2');
 }));
@@ -262,10 +262,10 @@ $('swap').addEventListener('click',()=>show('s1'));
 $('menu').addEventListener('click',e=>{
   const b=e.target.closest('.item');if(!b)return;
   const c=+b.dataset.c,i=+b.dataset.i,k=MENU[c].k;
-  if(k==='Sip'&&bowl()){toast('Your milk is already in your bowl! 🥣');return}
+  if(k==='Sip'){toast(bowl()?'Your milk is already in your bowl! 🥣':'Milk is a must! 🥛 It helps you grow tall.');return}
   const before=total();
   if(pick[k]&&pick[k][1]===i)delete pick[k];else pick[k]=[c,i];
-  if(bowl())delete pick.Sip;
+  if(bowl())delete pick.Sip;else pick.Sip=[3,0];
   update();
   const t=total();
   if(t>before){
