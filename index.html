@@ -70,6 +70,7 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
 #toast.on{opacity:1}
 [hidden]{display:none!important}
 .ver{font-size:13px;color:var(--soft);margin:18px 0 0}
+.plus{color:var(--leaf);font-weight:800;display:inline-block;animation:pop .6s}
 .who .col{display:flex;flex-direction:column;gap:10px;min-width:0}
 .mini p{margin:4px 0 0;font-size:16px;color:var(--soft);text-align:center}
 .statsBtn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;min-height:52px;font-size:20px;font-weight:700}
@@ -181,7 +182,7 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
         <div class="grow-row"><input id="newPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="New 4-digit PIN" aria-label="New PIN"><button id="pinChange" class="gbtn">Change PIN</button><button id="lockBtn" class="gbtn">Lock now</button></div>
       </div>
     </details>
-    <p class="ver">Page version 12</p>
+    <p class="ver">Page version 13</p>
   </div>
 
   <div id="s2" hidden>
@@ -438,7 +439,7 @@ setInterval(recheckDate,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheckDate()});
 // ---------- points ledger, milestone bars and stats ----------
 // Points are added only by a grown-up (PIN) and live in this iPad's Safari storage.
-const REWARDS=[[100,'🍦'],[250,'🎬'],[500,'🏆']];   // [points needed, reward emoji]
+const REWARDS=[[100,'🎟️'],[250,'🎟️'],[500,'🎟️']];   // [points needed, reward emoji]
 const SCALE=14,KIDS=['Chloe','Alex'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const FOOD={};MENU.forEach(c=>c.items.forEach(it=>{FOOD[it[0]]={e:it[1],s:it[2],k:c.k}}));
 FOOD['milk in the bowl']={e:'🥛',s:2,k:'Sip'};
@@ -475,19 +476,24 @@ function recordOrder(){
 
 const nextText=t=>{const n=REWARDS.find(r=>t<r[0]);return n?`${n[0]-t} more points to ${n[1]}`:'Every reward unlocked! 🎉'};
 const segPos=p=>p<=100?p/300:p<=250?1/3+(p-100)/450:Math.min(1,2/3+(p-250)/750);
-function barHTML(t,big){
+function barHTML(t,big,pct){
   const marks=REWARDS.map(([p,e],i)=>`<span class="ms${t>=p?' got':''}" style="left:${(i+1)/3*100}%"><i>${e}</i><small>${p}</small></span>`).join('');
-  return `<div class="pbar${big?' big':''}"><div class="ptrack"><div class="pfill" style="width:${(segPos(t)*100).toFixed(1)}%"></div></div>${marks}</div>`;
+  return `<div class="pbar${big?' big':''}"><div class="ptrack"><div class="pfill" style="width:${(pct!==undefined?pct:segPos(t)*100).toFixed(1)}%"></div></div>${marks}</div>`;
 }
 function avatarHTML(k){
   let u='';try{u=localStorage.getItem('bk_photo_'+k)||''}catch{}
   return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)?`<img src="${u}" alt="${k}">`:EMO[k];
 }
-function refreshHome(){
+function refreshHome(quiet){
   let ban='';
   KIDS.forEach(k=>{
     const d=load(k),t=totalOf(d);
-    $('mini'+k).innerHTML=barHTML(t)+`<p><b>${t}</b> points · ${nextText(t)}</p>`;
+    let prev=t;
+    if(!quiet){try{const v=localStorage.getItem('bk_shown_'+k);if(v!==null&&Number.isFinite(+v))prev=+v}catch{}}
+    const gain=t-prev;
+    $('mini'+k).innerHTML=barHTML(t,0,segPos(prev)*100)+`<p><b>${t}</b> points · ${nextText(t)}${gain>0?` <span class="plus">+${gain}!</span>`:''}</p>`;
+    if(gain!==0)requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=$('mini'+k).querySelector('.pfill');if(f)f.style.width=(segPos(t)*100).toFixed(1)+'%'}));
+    if(!quiet){try{localStorage.setItem('bk_shown_'+k,String(t))}catch{}}
     const got=REWARDS.filter(r=>t>=r[0]).pop();
     if(got&&got[0]>d.seen)ban+=`<div class="badge"><span class="big">${got[1]}</span><h3>${k} unlocked a reward!</h3><p>Tell Dada! 🎉</p><button class="yay" data-k="${k}" data-p="${got[0]}">Yay!</button></div>`;
   });
@@ -548,7 +554,7 @@ $('pinChange').addEventListener('click',()=>{
   $('newPin').value='';
 });
 $('lockBtn').addEventListener('click',()=>{$('grown').open=false;lock()});
-$('grown').addEventListener('toggle',()=>{if($('grown').open)renderGate();else lock()});
+$('grown').addEventListener('toggle',()=>{if($('grown').open)renderGate();else{lock();refreshHome()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
 
 function renderAdd(){
@@ -576,16 +582,16 @@ $('addPts').addEventListener('click',e=>{
     if(d.awards[day]!==undefined){toast('Already added for that day.');return}
     d.awards[day]=pts;
   }
-  if(save(k,d)){renderAdd();refreshHome();toast(rm?'Removed.':`Added +${pts} for ${k}`)}
+  if(save(k,d)){renderAdd();refreshHome(true);toast(rm?'Removed.':`Added +${pts} for ${k}`)}
 });
 $('bkMake').addEventListener('click',()=>{$('bk').value=JSON.stringify({v:1,Chloe:load('Chloe'),Alex:load('Alex')});$('bk').select();toast('Copy this code and keep it safe.')});
 $('bkLoad').addEventListener('click',()=>{
-  try{const j=JSON.parse($('bk').value);if(!j||j.v!==1)throw 0;KIDS.forEach(k=>{if(j[k])save(k,clean(j[k]))});renderAdd();refreshHome();toast('Restored.')}
+  try{const j=JSON.parse($('bk').value);if(!j||j.v!==1)throw 0;KIDS.forEach(k=>{if(j[k])save(k,clean(j[k]))});renderAdd();refreshHome(true);toast('Restored.')}
   catch{toast('That code did not work.')}
 });
 document.querySelectorAll('.statsBtn').forEach(b=>b.addEventListener('click',()=>{renderStats(b.dataset.k);show('s4')}));
 $('statsBack').addEventListener('click',()=>show('s1'));
-$('unlockBanner').addEventListener('click',e=>{const b=e.target.closest('.yay');if(!b)return;const d=load(b.dataset.k);d.seen=+b.dataset.p;save(b.dataset.k,d);refreshHome()});
+$('unlockBanner').addEventListener('click',e=>{const b=e.target.closest('.yay');if(!b)return;const d=load(b.dataset.k);d.seen=+b.dataset.p;save(b.dataset.k,d);refreshHome(true)});
 refreshHome();
 $('shareBtn').addEventListener('click',async()=>{
   if(!navigator.share){toast('Sharing isn\'t available here. Use the green button.');return}
