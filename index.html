@@ -187,7 +187,7 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
         <div class="grow-row" style="margin-top:14px"><button id="lockBtn" class="gbtn">Lock now</button></div>
       </div>
     </details>
-    <p class="ver" id="ver">Page version 15</p>
+    <p class="ver" id="ver">Page version 17</p>
   </div>
 
   <div id="s2" hidden>
@@ -509,7 +509,7 @@ const migrated=()=>{try{return localStorage.getItem('bk_mig')==='1'}catch{return
 const setMig=()=>{try{localStorage.setItem('bk_mig','1')}catch{}};
 function setStatus(){
   const t=!SYNC_URL?' · this device only':lastSync?' · synced '+new Date(lastSync).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):' · not synced yet';
-  $('ver').textContent='Page version 16'+t;
+  $('ver').textContent='Page version 17'+t;
 }
 async function pull(){
   if(!SYNC_URL)return;
@@ -585,7 +585,7 @@ function renderStats(k){
   const d=load(k),t=totalOf(d),{gain,last}=lastGain(d),from=calm()?t:t-gain;
   const days=[6,5,4,3,2,1,0].map(n=>isoAdd(-n)),prev=[13,12,11,10,9,8,7].map(n=>isoAdd(-n));
   const ok=x=>x>=TRACK_FROM;
-  const plate=(x,g)=>ok(x)&&d.orders[x]&&d.orders[x].plate[g];
+  const plate=(x,g)=>d.orders[x]&&d.orders[x].plate[g];
   const threes=ds=>ds.reduce((n,x)=>n+MENU.filter(c=>FOOD[plate(x,c.k)]&&FOOD[plate(x,c.k)].s===3).length,0);
   const nOrders=days.filter(x=>ok(x)&&d.orders[x]).length,hasPrev=prev.some(x=>ok(x)&&d.orders[x]);
   const lbl=x=>DOW[new Date(x+'T00:00:00Z').getUTCDay()];
@@ -595,7 +595,7 @@ function renderStats(k){
   }).join('');
   const grid='<span></span>'+days.map(x=>`<span class="ph">${lbl(x)}</span>`).join('')+MENU.map(c=>
     `<span class="pl">${c.ic}</span>`+days.map(x=>{const f=FOOD[plate(x,c.k)];return f?`<span class="pc s${f.s}">${f.e}</span>`:'<span class="pc none"></span>'}).join('')).join('');
-  const tried=new Set();Object.entries(d.orders).forEach(([x,o])=>{if(ok(x))Object.values(o.plate).forEach(n=>tried.add(n))});
+  const tried=new Set();Object.entries(d.orders).forEach(([x,o])=>{Object.values(o.plate).forEach(n=>tried.add(n))});(d.tried||[]).forEach(n=>tried.add(n));
   const all=Object.keys(FOOD).filter(n=>n!=='milk in the bowl'),nTried=all.filter(n=>tried.has(n)).length;
   const cover=MENU.filter(c=>c.k!=='Sip').map(c=>({c,n:days.filter(x=>plate(x,c.k)).length})).sort((a,b)=>a.n-b.n)[0];
   const tip=!nOrders?'Order your first breakfast to start filling in your journey! 🌱':cover.n<nOrders?`Goal this week: pick a ${cover.c.ic} ${cover.c.k} food every day!`:'You picked every Grow Plate group all week! 🌟';
