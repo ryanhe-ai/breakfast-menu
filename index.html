@@ -164,7 +164,7 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
     <details class="grown" id="grown"><summary>Grown-up settings</summary>
       <div id="gate">
         <p id="gateMsg"></p>
-        <div class="grow-row"><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4-digit PIN" aria-label="PIN"><button id="pinGo" class="gbtn">Unlock</button></div>
+        <div class="grow-row"><input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="PIN" aria-label="PIN"><button id="pinGo" class="gbtn">Unlock</button></div>
       </div>
       <div id="gpanel" hidden>
         <h3>Add points (only you can do this)</h3>
@@ -176,15 +176,18 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
         <h3>Kids' photos (saved only on this iPad, never uploaded)</h3>
         <div class="ph-row"><label for="fChloe">Chloe</label><input type="file" id="fChloe" accept="image/*" data-k="Chloe"><button class="rmPh" data-k="Chloe">Remove</button></div>
         <div class="ph-row"><label for="fAlex">Alex</label><input type="file" id="fAlex" accept="image/*" data-k="Alex"><button class="rmPh" data-k="Alex">Remove</button></div>
+        <div id="localOnly">
         <h3>Backup</h3>
         <p>Points live only in this iPad's Safari. If its website data is cleared they are lost, so keep a backup code somewhere safe.</p>
         <textarea id="bk" aria-label="Backup code"></textarea>
         <div class="grow-row"><button id="bkMake" class="gbtn">Make backup code</button><button id="bkLoad" class="gbtn">Restore from code (replaces points here)</button></div>
         <h3>PIN</h3>
-        <div class="grow-row"><input id="newPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="New 4-digit PIN" aria-label="New PIN"><button id="pinChange" class="gbtn">Change PIN</button><button id="lockBtn" class="gbtn">Lock now</button></div>
+        <div class="grow-row"><input id="newPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="New 4-digit PIN" aria-label="New PIN"><button id="pinChange" class="gbtn">Change PIN</button></div>
+        </div>
+        <div class="grow-row" style="margin-top:14px"><button id="lockBtn" class="gbtn">Lock now</button></div>
       </div>
     </details>
-    <p class="ver">Page version 14</p>
+    <p class="ver" id="ver">Page version 15</p>
   </div>
 
   <div id="s2" hidden>
@@ -325,7 +328,7 @@ function update(){
 
 function show(s){
   ['s1','s2','s3','s4'].forEach(x=>$(x).hidden=x!==s);
-  if(s==='s1')refreshHome();
+  if(s==='s1'){refreshHome();pull()}
   $('dock').hidden=s!=='s2';
   scrollTo(0,0);
 }
@@ -441,6 +444,8 @@ setInterval(recheckDate,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheckDate()});
 // ---------- points ledger, milestone bars and stats ----------
 // Points are added only by a grown-up (PIN) and live in this iPad's Safari storage.
+// Shared ledger: paste the Google Apps Script web app URL between the quotes to share points across devices.
+const SYNC_URL='https://script.google.com/macros/s/AKfycbz8Cq7Q6itRtbngMRGWgtK6TAQUYGnTtCtJ_VfSBZm9AzEO5YAw35s9HzvHK7ZE78TX/exec';
 const REWARDS=[[100,'🎟️'],[250,'🎟️'],[500,'🎟️']];   // [points needed, reward emoji]
 const SCALE=14,KIDS=['Chloe','Alex'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const FOOD={};MENU.forEach(c=>c.items.forEach(it=>{FOOD[it[0]]={e:it[1],s:it[2],k:c.k}}));
@@ -467,6 +472,7 @@ const load=k=>{try{return clean(JSON.parse(localStorage.getItem('bk_data_'+k)))}
 const save=(k,d)=>{try{localStorage.setItem('bk_data_'+k,JSON.stringify(d));return true}catch{toast('Could not save on this browser.');return false}};
 const totalOf=d=>Object.values(d.awards).reduce((a,b)=>a+b,0);
 
+let statsKid='',sessionPin='';
 function recordOrder(){
   const d=load(who),plate={};
   for(const c of MENU){const p=pick[c.k];if(p)plate[c.k]=MENU[p[0]].items[p[1]][0];else if(c.k==='Sip'&&bowl())plate.Sip='milk in the bowl'}
@@ -474,6 +480,72 @@ function recordOrder(){
   const old=isoAdd(-120);Object.keys(d.orders).forEach(x=>{if(x<old)delete d.orders[x]});
   d.tried=[...new Set([...d.tried,...Object.values(plate).filter(n=>n!=='milk in the bowl')])];
   save(who,d);
+  queueOrder(who,iso(hk),total(),plate);
+}
+
+// ---- shared ledger (Google Apps Script) ----
+const OUT='bk_outbox';
+const outbox=()=>{try{const a=JSON.parse(localStorage.getItem(OUT));return Array.isArray(a)?a.filter(o=>o&&KIDS.includes(o.kid)&&isoRe.test(o.date)):[]}catch{return []}};
+const setOutbox=a=>{try{localStorage.setItem(OUT,JSON.stringify(a.slice(-30)))}catch{}};
+const norm=d=>JSON.stringify(d,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
+async function api(msg){
+  const r=await fetch(SYNC_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(msg)});
+  return r.json();
+}
+function queueOrder(kid,date,pts,plate){
+  if(!SYNC_URL)return;
+  setOutbox([...outbox().filter(o=>!(o.kid===kid&&o.date===date)),{kid,date,pts,plate}]);
+  flush();
+}
+let flushing=false,lastSync=0;
+async function flush(){
+  if(!SYNC_URL||flushing)return;
+  flushing=true;
+  try{for(const o of outbox()){const r=await api({action:'order',...o});if(r&&(r.ok||r.error==='range'))setOutbox(outbox().filter(x=>!(x.kid===o.kid&&x.date===o.date)))}}catch{}
+  flushing=false;
+}
+const migrated=()=>{try{return localStorage.getItem('bk_mig')==='1'}catch{return true}};
+const setMig=()=>{try{localStorage.setItem('bk_mig','1')}catch{}};
+function setStatus(){
+  const t=!SYNC_URL?' · this device only':lastSync?' · synced '+new Date(lastSync).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):' · not synced yet';
+  $('ver').textContent='Page version 15'+t;
+}
+async function pull(){
+  if(!SYNC_URL)return;
+  try{
+    if(!migrated())KIDS.forEach(k=>Object.entries(load(k).orders).forEach(([date,o])=>setOutbox([...outbox().filter(x=>!(x.kid===k&&x.date===date)),{kid:k,date,pts:o.pts,plate:o.plate}])));
+    await flush();
+    const j=await fetch(SYNC_URL+(SYNC_URL.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'}).then(r=>r.json());
+    if(!j||!j.ok)throw 0;
+    let changed=false,keep=false;
+    KIDS.forEach(k=>{
+      const old=load(k),srv=clean(j.kids&&j.kids[k]),orders={...srv.orders};
+      outbox().filter(o=>o.kid===k).forEach(o=>{orders[o.date]={pts:o.pts,plate:o.plate}});
+      let awards=srv.awards;
+      if(!migrated()&&Object.keys(old.awards).length){awards={...old.awards,...srv.awards};keep=true}
+      const next=clean({awards,orders,tried:srv.tried,seen:old.seen});
+      if(norm(next)!==norm(old)){changed=true;save(k,next)}
+    });
+    if(!migrated()&&!keep)setMig();
+    lastSync=Date.now();
+    if(changed){
+      if(!$('s4').hidden&&statsKid)renderStats(statsKid);
+      else if(!$('s1').hidden){if(unlocked)renderAdd();refreshHome($('grown').open)}
+    }
+  }catch{}
+  setStatus();
+}
+// Old points that were added on this device before sharing was switched on get uploaded once, after a PIN unlock.
+async function migrate(){
+  if(!SYNC_URL||migrated()||!sessionPin)return;
+  try{
+    const j=await fetch(SYNC_URL+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json());
+    for(const k of KIDS){
+      const srv=clean(j.kids&&j.kids[k]),loc=load(k);
+      for(const [date,pts] of Object.entries(loc.awards))if(srv.awards[date]===undefined){const a=await api({action:'award',pin:sessionPin,kid:k,date,pts});if(!a.ok)throw 0}
+    }
+    setMig();toast('Old points on this iPad were added to the shared ledger.');await pull();
+  }catch{toast('Could not upload the old points yet.')}
 }
 
 const nextText=t=>{const n=REWARDS.find(r=>t<r[0]);return n?`${n[0]-t} more points to ${n[1]}`:'Every reward unlocked! 🎉'};
@@ -542,13 +614,24 @@ const getPin=()=>{try{return localStorage.getItem('bk_pin')||''}catch{return ''}
 let unlocked=false,bad=0,lockUntil=0;
 function renderGate(){
   $('gate').hidden=unlocked;$('gpanel').hidden=!unlocked;
-  $('gateMsg').textContent=getPin()?'Grown-ups only. Enter your PIN.':'First time: choose a 4-digit PIN. Keep it secret from the kids.';
-  $('pinGo').textContent=getPin()?'Unlock':'Set PIN';
+  const has=SYNC_URL||getPin();
+  $('gateMsg').textContent=has?'Grown-ups only. Enter your PIN.':'First time: choose a 4-digit PIN. Keep it secret from the kids.';
+  $('pinGo').textContent=has?'Unlock':'Set PIN';
+  $('localOnly').hidden=!!SYNC_URL;
   if(unlocked)renderAdd();
 }
-function lock(){unlocked=false;$('pin').value='';$('newPin').value='';renderGate()}
-$('pinGo').addEventListener('click',()=>{
+function lock(){unlocked=false;sessionPin='';$('pin').value='';$('newPin').value='';renderGate()}
+$('pinGo').addEventListener('click',async()=>{
   const v=$('pin').value.trim();
+  if(SYNC_URL){
+    if(v.length<4){toast('Enter your PIN.');return}
+    try{
+      const r=await api({action:'check',pin:v});
+      if(r.ok){sessionPin=v;unlocked=true;migrate()}
+      else toast(r.error==='locked'?'Too many tries. Wait 10 minutes.':'Wrong PIN');
+    }catch{toast('Could not reach the ledger. Check the internet.')}
+    $('pin').value='';renderGate();return;
+  }
   if(!/^\d{4}$/.test(v)){toast('Use exactly 4 digits.');return}
   if(Date.now()<lockUntil){toast('Too many tries. Wait a minute.');return}
   if(!getPin()){try{localStorage.setItem('bk_pin',pinHash(v));unlocked=true}catch{toast('Could not save the PIN.')}}
@@ -564,7 +647,7 @@ $('pinChange').addEventListener('click',()=>{
 });
 $('lockBtn').addEventListener('click',()=>{$('grown').open=false;lock()});
 $('grown').addEventListener('toggle',()=>{if($('grown').open)renderGate();else{lock();refreshHome()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)lock();else if(!$('s1').hidden&&!$('grown').open)refreshHome()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lock();else{if(!$('s1').hidden&&!$('grown').open)refreshHome();pull()}});
 
 function renderAdd(){
   const today=isoAdd(0);
@@ -579,18 +662,25 @@ function renderAdd(){
      +recent.map(x=>`<div class="padd"><span>${fmt(x)}: +${d.awards[x]}</span><button class="rmAw" data-d="${x}">Remove</button></div>`).join('')+'</div>';
   }).join('');
 }
-$('addPts').addEventListener('click',e=>{
+$('addPts').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   const k=b.closest('.addk').dataset.k,d=load(k),rm=b.classList.contains('rmAw');
-  let pts=0;
-  if(rm)delete d.awards[b.dataset.d];
-  else{
-    const row=b.closest('.padd'),day=b.classList.contains('addMan')?row.querySelector('.md').value:row.dataset.d;
+  let pts=0,day=rm?b.dataset.d:'';
+  if(!rm){
+    const row=b.closest('.padd');
+    day=b.classList.contains('addMan')?row.querySelector('.md').value:row.dataset.d;
     pts=parseInt(row.querySelector('input').value,10);
     if(!isoRe.test(day)||!(pts>=0&&pts<=20)){toast('Enter points from 0 to 20.');return}
     if(d.awards[day]!==undefined){toast('Already added for that day.');return}
-    d.awards[day]=pts;
   }
+  if(SYNC_URL){
+    b.disabled=true;
+    try{
+      const r=await api(rm?{action:'unaward',pin:sessionPin,kid:k,date:day}:{action:'award',pin:sessionPin,kid:k,date:day,pts});
+      if(!r.ok){toast(r.error==='pin'||r.error==='locked'?'PIN not accepted. Lock and unlock again.':'Could not save. Try again.');b.disabled=false;return}
+    }catch{toast('Could not reach the ledger. Try again.');b.disabled=false;return}
+  }
+  if(rm)delete d.awards[day];else d.awards[day]=pts;
   if(save(k,d)){renderAdd();refreshHome(true);toast(rm?'Removed.':`Added +${pts} for ${k}`)}
 });
 $('bkMake').addEventListener('click',()=>{$('bk').value=JSON.stringify({v:1,Chloe:load('Chloe'),Alex:load('Alex')});$('bk').select();toast('Copy this code and keep it safe.')});
@@ -598,10 +688,11 @@ $('bkLoad').addEventListener('click',()=>{
   try{const j=JSON.parse($('bk').value);if(!j||j.v!==1)throw 0;KIDS.forEach(k=>{if(j[k])save(k,clean(j[k]))});renderAdd();refreshHome(true);toast('Restored.')}
   catch{toast('That code did not work.')}
 });
-document.querySelectorAll('.statsBtn').forEach(b=>b.addEventListener('click',()=>{renderStats(b.dataset.k);show('s4')}));
+document.querySelectorAll('.statsBtn').forEach(b=>b.addEventListener('click',()=>{statsKid=b.dataset.k;renderStats(statsKid);show('s4');pull()}));
 $('statsBack').addEventListener('click',()=>show('s1'));
 $('unlockBanner').addEventListener('click',e=>{const b=e.target.closest('.yay');if(!b)return;const d=load(b.dataset.k);d.seen=+b.dataset.p;save(b.dataset.k,d);refreshHome(true)});
 refreshHome();
+setStatus();pull();setInterval(()=>{if(!document.hidden)pull()},90000);
 $('shareBtn').addEventListener('click',async()=>{
   if(!navigator.share){toast('Sharing isn\'t available here. Use the green button.');return}
   try{await navigator.share({text:msg()})}
