@@ -71,13 +71,15 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
 [hidden]{display:none!important}
 .ver{font-size:13px;color:var(--soft);margin:18px 0 0}
 .plus{color:var(--leaf);font-weight:800;display:inline-block;animation:pop .6s}
+.lastadd{font-size:15px;color:var(--soft);margin:2px 0 0}
+.mini .lastadd{text-align:center}
 .who .col{display:flex;flex-direction:column;gap:10px;min-width:0}
 .mini p{margin:4px 0 0;font-size:16px;color:var(--soft);text-align:center}
 .statsBtn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;min-height:52px;font-size:20px;font-weight:700}
 .pbar{position:relative;margin:40px 22px 30px 6px}
 .pbar .ptrack{height:20px;border-radius:99px;background:var(--line);overflow:hidden}
 .pbar.big .ptrack{height:28px}
-.pfill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sun),var(--tom));transition:width .6s}
+.pfill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sun),var(--tom));transition:width 1.3s ease-out}
 .ms{position:absolute;top:0;width:0;height:20px}
 .pbar.big .ms{height:28px}
 .ms i{position:absolute;left:0;bottom:100%;transform:translateX(-50%);font-style:normal;font-size:28px;line-height:1.3;filter:grayscale(1);opacity:.5}
@@ -182,7 +184,7 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
         <div class="grow-row"><input id="newPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="New 4-digit PIN" aria-label="New PIN"><button id="pinChange" class="gbtn">Change PIN</button><button id="lockBtn" class="gbtn">Lock now</button></div>
       </div>
     </details>
-    <p class="ver">Page version 13</p>
+    <p class="ver">Page version 14</p>
   </div>
 
   <div id="s2" hidden>
@@ -484,16 +486,22 @@ function avatarHTML(k){
   let u='';try{u=localStorage.getItem('bk_photo_'+k)||''}catch{}
   return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)?`<img src="${u}" alt="${k}">`:EMO[k];
 }
+const calm=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function lastGain(d){const a=Object.keys(d.awards).sort(),last=a[a.length-1];return last?{gain:d.awards[last],last}:{gain:0,last:''}}
+// The kids see the latest points climb on the bar and the number count up, every time they check.
+function animateIn(root,from,to){
+  const f=root.querySelector('.pfill'),c=root.querySelector('.cnt');
+  if(!f||from===to)return;
+  void f.offsetWidth;   // flush so the width change below animates
+  f.style.width=(segPos(to)*100).toFixed(1)+'%';
+  if(c){const t0=Date.now(),iv=setInterval(()=>{const p=Math.min(1,(Date.now()-t0)/1300);c.textContent=Math.round(from+(to-from)*p);if(p>=1)clearInterval(iv)},40);c.textContent=from}
+}
 function refreshHome(quiet){
   let ban='';
   KIDS.forEach(k=>{
-    const d=load(k),t=totalOf(d);
-    let prev=t;
-    if(!quiet){try{const v=localStorage.getItem('bk_shown_'+k);if(v!==null&&Number.isFinite(+v))prev=+v}catch{}}
-    const gain=t-prev;
-    $('mini'+k).innerHTML=barHTML(t,0,segPos(prev)*100)+`<p><b>${t}</b> points · ${nextText(t)}${gain>0?` <span class="plus">+${gain}!</span>`:''}</p>`;
-    if(gain!==0)requestAnimationFrame(()=>requestAnimationFrame(()=>{const f=$('mini'+k).querySelector('.pfill');if(f)f.style.width=(segPos(t)*100).toFixed(1)+'%'}));
-    if(!quiet){try{localStorage.setItem('bk_shown_'+k,String(t))}catch{}}
+    const d=load(k),t=totalOf(d),{gain,last}=lastGain(d),from=(quiet||calm())?t:t-gain,el=$('mini'+k);
+    el.innerHTML=barHTML(t,0,segPos(from)*100)+`<p><b class="cnt">${t}</b> points · ${nextText(t)}</p>`+(gain>0?`<p class="lastadd"><span class="plus">+${gain}</span> added ${fmt(last)}</p>`:'');
+    animateIn(el,from,t);
     const got=REWARDS.filter(r=>t>=r[0]).pop();
     if(got&&got[0]>d.seen)ban+=`<div class="badge"><span class="big">${got[1]}</span><h3>${k} unlocked a reward!</h3><p>Tell Dada! 🎉</p><button class="yay" data-k="${k}" data-p="${got[0]}">Yay!</button></div>`;
   });
@@ -501,7 +509,7 @@ function refreshHome(quiet){
 }
 
 function renderStats(k){
-  const d=load(k),t=totalOf(d);
+  const d=load(k),t=totalOf(d),{gain,last}=lastGain(d),from=calm()?t:t-gain;
   const days=[6,5,4,3,2,1,0].map(n=>isoAdd(-n)),prev=[13,12,11,10,9,8,7].map(n=>isoAdd(-n));
   const plate=(x,g)=>d.orders[x]&&d.orders[x].plate[g];
   const threes=ds=>ds.reduce((n,x)=>n+MENU.filter(c=>FOOD[plate(x,c.k)]&&FOOD[plate(x,c.k)].s===3).length,0);
@@ -518,13 +526,14 @@ function renderStats(k){
   const cover=MENU.filter(c=>c.k!=='Sip').map(c=>({c,n:days.filter(x=>plate(x,c.k)).length})).sort((a,b)=>a.n-b.n)[0];
   const tip=!nOrders?'Order your first breakfast to start filling in your journey! 🌱':cover.n<nOrders?`Goal this week: pick a ${cover.c.ic} ${cover.c.k} food every day!`:'You picked every Grow Plate group all week! 🌟';
   const th=threes(days),thp=threes(prev);
-  $('stats').innerHTML=`<div class="sh"><span class="sav">${avatarHTML(k)}</span><div><h2>${k}'s growing journey</h2><p><b>${t}</b> points · ${nextText(t)}</p></div></div>${barHTML(t,1)}
+  $('stats').innerHTML=`<div class="sh"><span class="sav">${avatarHTML(k)}</span><div><h2>${k}'s growing journey</h2><p><b class="cnt">${t}</b> points · ${nextText(t)}</p>${gain>0?`<p class="lastadd"><span class="plus">+${gain}</span> added ${fmt(last)}</p>`:''}</div></div>${barHTML(t,1,segPos(from)*100)}
   <div class="sc"><h3>My last 7 breakfasts</h3><p class="sub">Dashed line = 7 points, the win line.</p><div class="bchart">${bars}</div>
    <div class="legend"><span>Dashed box = my plan</span><span>Solid bar = points I earned</span></div></div>
   <div class="sc"><h3>My week on a plate</h3><p class="sub">Green foods help me grow the most.</p><div class="pg">${grid}</div>
    <p class="sub" style="margin:10px 0 0">★★★ green foods: <b>${th}</b> this week${hasPrev?` · ${thp} the week before`:''}</p></div>
   <div class="sc"><h3>Food explorer</h3><p class="sub">I have picked <b>${nTried}</b> of ${all.length} foods. Can I light them all up?</p><div>${all.map(n=>`<span class="ex${tried.has(n)?' on':''}" title="${n}">${FOOD[n].e}</span>`).join('')}</div></div>
   <div class="tip">${tip}</div>`;
+  animateIn($('stats'),from,t);
 }
 
 // ---- grown-up lock ----
@@ -555,7 +564,7 @@ $('pinChange').addEventListener('click',()=>{
 });
 $('lockBtn').addEventListener('click',()=>{$('grown').open=false;lock()});
 $('grown').addEventListener('toggle',()=>{if($('grown').open)renderGate();else{lock();refreshHome()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lock();else if(!$('s1').hidden&&!$('grown').open)refreshHome()});
 
 function renderAdd(){
   const today=isoAdd(0);
