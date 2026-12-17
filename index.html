@@ -24,9 +24,9 @@ h1{margin:0;font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800}
 main{max-width:1100px;margin:auto;padding:20px 16px 150px}
 h2{font-size:30px;line-height:1.1;margin:8px 0 14px}
 .who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.who button{border:0;border-radius:28px;padding:28px 12px;font-size:34px;font-weight:800;color:#fff;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 0 #0002}
-.who button span{font-size:88px;line-height:1}
-.who button:active{transform:translateY(4px);box-shadow:0 2px 0 #0002}
+.who .pick{border:0;border-radius:28px;padding:28px 12px;font-size:34px;font-weight:800;color:#fff;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 0 #0002}
+.who .pick span{font-size:88px;line-height:1}
+.who .pick:active{transform:translateY(4px);box-shadow:0 2px 0 #0002}
 #pC{background:#d9488f}#pA{background:var(--sky)}
 .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 .chip{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:6px 16px;font-weight:700}
@@ -69,9 +69,54 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
 #toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:99px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
 [hidden]{display:none!important}
+.who .col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.mini p{margin:4px 0 0;font-size:16px;color:var(--soft);text-align:center}
+.statsBtn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;min-height:52px;font-size:20px;font-weight:700}
+.pbar{position:relative;margin:40px 22px 30px 6px}
+.pbar .ptrack{height:20px;border-radius:99px;background:var(--line);overflow:hidden}
+.pbar.big .ptrack{height:28px}
+.pfill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sun),var(--tom));transition:width .6s}
+.ms{position:absolute;top:0;width:0;height:20px}
+.pbar.big .ms{height:28px}
+.ms i{position:absolute;left:0;bottom:100%;transform:translateX(-50%);font-style:normal;font-size:28px;line-height:1.3;filter:grayscale(1);opacity:.5}
+.pbar.big .ms i{font-size:40px}
+.ms.got i{filter:none;opacity:1;animation:pop .6s}
+.ms small{position:absolute;left:0;top:100%;transform:translateX(-50%);font-size:13px;color:var(--soft);padding-top:2px}
+.ms::after{content:'';position:absolute;left:-1px;top:0;bottom:0;width:3px;background:var(--bg)}
+.sh{display:flex;gap:14px;align-items:center}
+.sh h2{margin:0}.sh p{margin:2px 0 0;font-size:18px}
+.sav{display:block;width:84px;height:84px;flex:none;line-height:0}
+.sav svg,.sav img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#fff}
+.sc{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px;margin-top:16px}
+.sc h3{margin:0 0 2px;font-size:24px}.sc .sub{margin:0 0 12px;font-size:15px;color:var(--soft)}
+.bchart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.bcol{display:flex;flex-direction:column;align-items:center;gap:2px}
+.bstack{position:relative;width:100%;height:120px}
+.bstack::after{content:'';position:absolute;left:-4px;right:-4px;bottom:50%;border-top:2px dashed var(--ink);opacity:.3}
+.bplan{position:absolute;left:0;right:0;bottom:0;border:3px dashed var(--sun);border-radius:8px 8px 0 0}
+.bearn{position:absolute;left:14%;right:14%;bottom:0;background:var(--sun);border-radius:8px 8px 0 0}
+.bearn.win{background:var(--leaf)}
+.bv{font-weight:800;font-size:16px;min-height:22px}.bl{font-size:14px;color:var(--soft)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-top:10px}
+.pg{display:grid;grid-template-columns:34px repeat(7,minmax(0,1fr));gap:5px;align-items:center}
+.pc{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font-size:24px;line-height:1}
+.pc.s3{background:var(--g)}.pc.s2{background:var(--y)}.pc.s1{background:var(--r)}.pc.none{border:2px dashed var(--line)}
+.pl{font-size:24px}.ph{font-size:13px;color:var(--soft);text-align:center}
+.ex{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;font-size:26px;background:var(--line);filter:grayscale(1);opacity:.35;margin:3px}
+.ex.on{background:var(--g);filter:none;opacity:1}
+.tip{background:var(--y);color:var(--ink);border-radius:16px;padding:12px 16px;font-weight:700;margin-top:16px}
+.yay{margin-top:8px;border:0;border-radius:99px;min-height:48px;padding:0 28px;font:inherit;font-weight:800;background:#fff;color:#2a1f10}
+.addk{border-top:2px solid var(--line);padding-top:8px;margin-top:10px}.addk h4{margin:4px 0}
+.padd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.padd span{flex:1 1 150px}
+.padd input,.padd select,#pin,#newPin,#bk{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+.padd input{width:80px}
+.padd button,.gbtn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:44px;padding:0 14px;font-weight:700}
+#bk{width:100%;min-height:90px}
+.grown h3{font-size:18px;margin:18px 0 4px;color:var(--ink)}
 .who .av{width:130px;height:130px;background:#fff;border-radius:50%;border:5px solid #fff}
 .av.sm{width:30px;height:30px;vertical-align:middle;background:#fff;border-radius:50%}
-.who button>span{display:block;line-height:0}
+.who .pick>span{display:block;line-height:0}
 .badge-new{position:absolute;top:-12px;left:10px;background:var(--tom);color:#fff;font-weight:800;font-size:15px;border-radius:99px;padding:2px 12px;transform:rotate(-4deg);box-shadow:0 3px 0 #0003;animation:wig 1.6s ease-in-out infinite}
 .item.isnew{border-color:var(--tom);margin-top:8px}
 @keyframes wig{50%{transform:rotate(4deg) scale(1.08)}}
@@ -106,18 +151,34 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
 <header><div><h1>Breakfast order</h1><span id="date">for tomorrow</span></div></header>
 <main>
   <div id="s1">
+    <div id="unlockBanner"></div>
     <h2>Who is ordering?</h2>
     <div class="who">
-      <button id="pC" data-k="Chloe"><span id="phChloe"></span>Chloe</button>
-      <button id="pA" data-k="Alex"><span id="phAlex"></span>Alex</button>
+      <div class="col"><button class="pick" id="pC" data-k="Chloe"><span id="phChloe"></span>Chloe</button><div class="mini" id="miniChloe"></div><button class="statsBtn" data-k="Chloe">📊 My stats</button></div>
+      <div class="col"><button class="pick" id="pA" data-k="Alex"><span id="phAlex"></span>Alex</button><div class="mini" id="miniAlex"></div><button class="statsBtn" data-k="Alex">📊 My stats</button></div>
     </div>
-    <details class="grown"><summary>Grown-up settings</summary>
-      <label for="to">Send orders to (phone number or Apple ID email, saved only on this iPad)</label>
-      <div class="grow-row"><input id="to" type="text" inputmode="email" autocomplete="off" placeholder="+852 ..."><button id="saveTo">Save</button></div>
-      <p id="toMsg"></p>
-      <p>Kids' photos (saved only on this iPad, never uploaded)</p>
-      <div class="ph-row"><label for="fChloe">Chloe</label><input type="file" id="fChloe" accept="image/*" data-k="Chloe"><button class="rmPh" data-k="Chloe">Remove</button></div>
-      <div class="ph-row"><label for="fAlex">Alex</label><input type="file" id="fAlex" accept="image/*" data-k="Alex"><button class="rmPh" data-k="Alex">Remove</button></div>
+    <details class="grown" id="grown"><summary>Grown-up settings</summary>
+      <div id="gate">
+        <p id="gateMsg"></p>
+        <div class="grow-row"><input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4-digit PIN" aria-label="PIN"><button id="pinGo" class="gbtn">Unlock</button></div>
+      </div>
+      <div id="gpanel" hidden>
+        <h3>Add points (only you can do this)</h3>
+        <div id="addPts"></div>
+        <h3>Send orders to</h3>
+        <label for="to">Phone number or Apple ID email (saved only on this iPad)</label>
+        <div class="grow-row"><input id="to" type="text" inputmode="email" autocomplete="off" placeholder="+852 ..."><button id="saveTo" class="gbtn">Save</button></div>
+        <p id="toMsg"></p>
+        <h3>Kids' photos (saved only on this iPad, never uploaded)</h3>
+        <div class="ph-row"><label for="fChloe">Chloe</label><input type="file" id="fChloe" accept="image/*" data-k="Chloe"><button class="rmPh" data-k="Chloe">Remove</button></div>
+        <div class="ph-row"><label for="fAlex">Alex</label><input type="file" id="fAlex" accept="image/*" data-k="Alex"><button class="rmPh" data-k="Alex">Remove</button></div>
+        <h3>Backup</h3>
+        <p>Points live only in this iPad's Safari. If its website data is cleared they are lost, so keep a backup code somewhere safe.</p>
+        <textarea id="bk" aria-label="Backup code"></textarea>
+        <div class="grow-row"><button id="bkMake" class="gbtn">Make backup code</button><button id="bkLoad" class="gbtn">Restore from code (replaces points here)</button></div>
+        <h3>PIN</h3>
+        <div class="grow-row"><input id="newPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="New 4-digit PIN" aria-label="New PIN"><button id="pinChange" class="gbtn">Change PIN</button><button id="lockBtn" class="gbtn">Lock now</button></div>
+      </div>
     </details>
   </div>
 
@@ -141,6 +202,10 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
       </div>
       <p class="note"><b>Last step:</b> Messages opens with your order ready. Tap the blue <b>Send</b> arrow. The order isn't sent until you do.</p>
     </div>
+  </div>
+  <div id="s4" hidden>
+    <div class="bar"><button class="link" id="statsBack">← Back</button></div>
+    <div id="stats"></div>
   </div>
 </main>
 
@@ -254,7 +319,8 @@ function update(){
 }
 
 function show(s){
-  ['s1','s2','s3'].forEach(x=>$(x).hidden=x!==s);
+  ['s1','s2','s3','s4'].forEach(x=>$(x).hidden=x!==s);
+  if(s==='s1')refreshHome();
   $('dock').hidden=s!=='s2';
   scrollTo(0,0);
 }
@@ -279,7 +345,7 @@ function saveWin(){
   showStreaks();
 }
 function showStreaks(){
-  document.querySelectorAll('.who button').forEach(b=>{
+  document.querySelectorAll('.who .pick').forEach(b=>{
     const r=rec(b.dataset.k);let s=b.querySelector('.streak');
     const live=r.last===dk||r.last===yk;
     if(!r.wins){if(s)s.remove();return}
@@ -290,7 +356,7 @@ function showStreaks(){
 showStreaks();
 function toast(t){setTimeout(()=>$('pts')&&$('pts').classList.remove('bump'),450);const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)}
 
-document.querySelectorAll('.who button').forEach(b=>b.addEventListener('click',()=>{
+document.querySelectorAll('.who .pick').forEach(b=>b.addEventListener('click',()=>{
   who=b.dataset.k;pick={Sip:[3,0]};
   $('whoChip').innerHTML=EMO[who].replace('class="av"','class="av sm"')+' '+who+' is ordering';
   update();show('s2');
@@ -328,7 +394,7 @@ $('review').addEventListener('click',()=>{
   show('s3');
 });
 $('back').addEventListener('click',()=>show('s2'));
-$('waWeb').addEventListener('click',saveWin);
+$('waWeb').addEventListener('click',()=>{recordOrder();saveWin()});
 const DEF_TO=['ryan.tristan.he','gmail.com'].join('@');
 function getTo(){try{return localStorage.getItem('bk_to')||DEF_TO}catch{return DEF_TO}}
 $('to').value=getTo();
@@ -368,6 +434,157 @@ function recheckDate(){
 }
 setInterval(recheckDate,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheckDate()});
+// ---------- points ledger, milestone bars and stats ----------
+// Points are added only by a grown-up (PIN) and live in this iPad's Safari storage.
+const REWARDS=[[100,'🍦'],[250,'🎬'],[500,'🏆']];   // [points needed, reward emoji]
+const SCALE=14,KIDS=['Chloe','Alex'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const FOOD={};MENU.forEach(c=>c.items.forEach(it=>{FOOD[it[0]]={e:it[1],s:it[2],k:c.k}}));
+FOOD['milk in the bowl']={e:'🥛',s:2,k:'Sip'};
+const iso=d=>d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
+const isoAdd=n=>iso(new Date(hk.getTime()-864e5+n*864e5));   // n=0 is today in Hong Kong
+const isoRe=/^\d{4}-\d{2}-\d{2}$/;
+const fmt=x=>{const d=new Date(x+'T00:00:00Z');return DAYS[d.getUTCDay()].slice(0,3)+' '+d.getUTCDate()+' '+MON[d.getUTCMonth()]};
+function clean(x){
+  const o={awards:{},orders:{},tried:[],seen:0};
+  if(!x||typeof x!=='object')return o;
+  for(const [d,v] of Object.entries(x.awards||{}))if(isoRe.test(d)&&Number.isFinite(+v))o.awards[d]=Math.max(0,Math.min(20,Math.round(+v)));
+  for(const [d,v] of Object.entries(x.orders||{})){
+    if(!isoRe.test(d)||!v||typeof v!=='object')continue;
+    const plate={};
+    for(const c of MENU){const n=v.plate&&v.plate[c.k];if(FOOD[n]&&FOOD[n].k===c.k)plate[c.k]=n}
+    o.orders[d]={pts:Math.max(0,Math.min(20,Math.round(+v.pts)||0)),plate};
+  }
+  o.tried=(Array.isArray(x.tried)?x.tried:[]).filter(n=>FOOD[n]&&n!=='milk in the bowl').slice(0,60);
+  o.seen=REWARDS.some(r=>r[0]===x.seen)?x.seen:0;
+  return o;
+}
+const load=k=>{try{return clean(JSON.parse(localStorage.getItem('bk_data_'+k)))}catch{return clean(null)}};
+const save=(k,d)=>{try{localStorage.setItem('bk_data_'+k,JSON.stringify(d));return true}catch{toast('Could not save on this browser.');return false}};
+const totalOf=d=>Object.values(d.awards).reduce((a,b)=>a+b,0);
+
+function recordOrder(){
+  const d=load(who),plate={};
+  for(const c of MENU){const p=pick[c.k];if(p)plate[c.k]=MENU[p[0]].items[p[1]][0];else if(c.k==='Sip'&&bowl())plate.Sip='milk in the bowl'}
+  d.orders[iso(hk)]={pts:total(),plate};
+  const old=isoAdd(-120);Object.keys(d.orders).forEach(x=>{if(x<old)delete d.orders[x]});
+  d.tried=[...new Set([...d.tried,...Object.values(plate).filter(n=>n!=='milk in the bowl')])];
+  save(who,d);
+}
+
+const nextText=t=>{const n=REWARDS.find(r=>t<r[0]);return n?`${n[0]-t} more points to ${n[1]}`:'Every reward unlocked! 🎉'};
+const segPos=p=>p<=100?p/300:p<=250?1/3+(p-100)/450:Math.min(1,2/3+(p-250)/750);
+function barHTML(t,big){
+  const marks=REWARDS.map(([p,e],i)=>`<span class="ms${t>=p?' got':''}" style="left:${(i+1)/3*100}%"><i>${e}</i><small>${p}</small></span>`).join('');
+  return `<div class="pbar${big?' big':''}"><div class="ptrack"><div class="pfill" style="width:${(segPos(t)*100).toFixed(1)}%"></div></div>${marks}</div>`;
+}
+function avatarHTML(k){
+  let u='';try{u=localStorage.getItem('bk_photo_'+k)||''}catch{}
+  return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u)?`<img src="${u}" alt="${k}">`:EMO[k];
+}
+function refreshHome(){
+  let ban='';
+  KIDS.forEach(k=>{
+    const d=load(k),t=totalOf(d);
+    $('mini'+k).innerHTML=barHTML(t)+`<p><b>${t}</b> points · ${nextText(t)}</p>`;
+    const got=REWARDS.filter(r=>t>=r[0]).pop();
+    if(got&&got[0]>d.seen)ban+=`<div class="badge"><span class="big">${got[1]}</span><h3>${k} unlocked a reward!</h3><p>Tell Dada! 🎉</p><button class="yay" data-k="${k}" data-p="${got[0]}">Yay!</button></div>`;
+  });
+  $('unlockBanner').innerHTML=ban;
+}
+
+function renderStats(k){
+  const d=load(k),t=totalOf(d);
+  const days=[6,5,4,3,2,1,0].map(n=>isoAdd(-n)),prev=[13,12,11,10,9,8,7].map(n=>isoAdd(-n));
+  const plate=(x,g)=>d.orders[x]&&d.orders[x].plate[g];
+  const threes=ds=>ds.reduce((n,x)=>n+MENU.filter(c=>FOOD[plate(x,c.k)]&&FOOD[plate(x,c.k)].s===3).length,0);
+  const nOrders=days.filter(x=>d.orders[x]).length,hasPrev=prev.some(x=>d.orders[x]);
+  const lbl=x=>DOW[new Date(x+'T00:00:00Z').getUTCDay()];
+  const bars=days.map(x=>{
+    const a=d.awards[x],o=d.orders[x]&&d.orders[x].pts;
+    return `<div class="bcol"><span class="bv">${a!==undefined?a:''}</span><div class="bstack">${o!==undefined?`<div class="bplan" style="height:${Math.min(100,o/SCALE*100)}%"></div>`:''}${a!==undefined?`<div class="bearn${a>=GOAL?' win':''}" style="height:${Math.min(100,a/SCALE*100)}%"></div>`:''}</div><span class="bl">${lbl(x)}</span></div>`;
+  }).join('');
+  const grid='<span></span>'+days.map(x=>`<span class="ph">${lbl(x)}</span>`).join('')+MENU.map(c=>
+    `<span class="pl">${c.ic}</span>`+days.map(x=>{const f=FOOD[plate(x,c.k)];return f?`<span class="pc s${f.s}">${f.e}</span>`:'<span class="pc none"></span>'}).join('')).join('');
+  const tried=new Set(d.tried);Object.values(d.orders).forEach(o=>Object.values(o.plate).forEach(n=>tried.add(n)));
+  const all=Object.keys(FOOD).filter(n=>n!=='milk in the bowl'),nTried=all.filter(n=>tried.has(n)).length;
+  const cover=MENU.filter(c=>c.k!=='Sip').map(c=>({c,n:days.filter(x=>plate(x,c.k)).length})).sort((a,b)=>a.n-b.n)[0];
+  const tip=!nOrders?'Order your first breakfast to start filling in your journey! 🌱':cover.n<nOrders?`Goal this week: pick a ${cover.c.ic} ${cover.c.k} food every day!`:'You picked every Grow Plate group all week! 🌟';
+  const th=threes(days),thp=threes(prev);
+  $('stats').innerHTML=`<div class="sh"><span class="sav">${avatarHTML(k)}</span><div><h2>${k}'s growing journey</h2><p><b>${t}</b> points · ${nextText(t)}</p></div></div>${barHTML(t,1)}
+  <div class="sc"><h3>My last 7 breakfasts</h3><p class="sub">Dashed line = 7 points, the win line.</p><div class="bchart">${bars}</div>
+   <div class="legend"><span>Dashed box = my plan</span><span>Solid bar = points I earned</span></div></div>
+  <div class="sc"><h3>My week on a plate</h3><p class="sub">Green foods help me grow the most.</p><div class="pg">${grid}</div>
+   <p class="sub" style="margin:10px 0 0">★★★ green foods: <b>${th}</b> this week${hasPrev?` · ${thp} the week before`:''}</p></div>
+  <div class="sc"><h3>Food explorer</h3><p class="sub">I have picked <b>${nTried}</b> of ${all.length} foods. Can I light them all up?</p><div>${all.map(n=>`<span class="ex${tried.has(n)?' on':''}" title="${n}">${FOOD[n].e}</span>`).join('')}</div></div>
+  <div class="tip">${tip}</div>`;
+}
+
+// ---- grown-up lock ----
+const pinHash=x=>{let h=5381;for(const c of 'bk|'+x)h=((h<<5)+h+c.charCodeAt(0))>>>0;return h.toString(36)};
+const getPin=()=>{try{return localStorage.getItem('bk_pin')||''}catch{return ''}};
+let unlocked=false,bad=0,lockUntil=0;
+function renderGate(){
+  $('gate').hidden=unlocked;$('gpanel').hidden=!unlocked;
+  $('gateMsg').textContent=getPin()?'Grown-ups only. Enter your PIN.':'First time: choose a 4-digit PIN. Keep it secret from the kids.';
+  $('pinGo').textContent=getPin()?'Unlock':'Set PIN';
+  if(unlocked)renderAdd();
+}
+function lock(){unlocked=false;$('pin').value='';$('newPin').value='';renderGate()}
+$('pinGo').addEventListener('click',()=>{
+  const v=$('pin').value.trim();
+  if(!/^\d{4}$/.test(v)){toast('Use exactly 4 digits.');return}
+  if(Date.now()<lockUntil){toast('Too many tries. Wait a minute.');return}
+  if(!getPin()){try{localStorage.setItem('bk_pin',pinHash(v));unlocked=true}catch{toast('Could not save the PIN.')}}
+  else if(pinHash(v)===getPin()){unlocked=true;bad=0}
+  else{bad++;if(bad>=5){lockUntil=Date.now()+60000;bad=0}toast('Wrong PIN')}
+  $('pin').value='';renderGate();
+});
+$('pinChange').addEventListener('click',()=>{
+  const v=$('newPin').value.trim();
+  if(!/^\d{4}$/.test(v)){toast('Use exactly 4 digits.');return}
+  try{localStorage.setItem('bk_pin',pinHash(v));toast('PIN changed.')}catch{toast('Could not save the PIN.')}
+  $('newPin').value='';
+});
+$('lockBtn').addEventListener('click',()=>{$('grown').open=false;lock()});
+$('grown').addEventListener('toggle',()=>{if($('grown').open)renderGate();else lock()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
+
+function renderAdd(){
+  const today=isoAdd(0);
+  $('addPts').innerHTML=KIDS.map(k=>{
+    const d=load(k),t=totalOf(d);
+    const pend=Object.keys(d.orders).filter(x=>x<=today&&d.awards[x]===undefined).sort().slice(-7);
+    const free=[0,1,2,3,4,5,6].map(n=>isoAdd(-n)).filter(x=>d.awards[x]===undefined);
+    const recent=Object.keys(d.awards).sort().slice(-5).reverse();
+    return `<div class="addk" data-k="${k}"><h4>${k}: ${t} points</h4>`
+     +pend.map(x=>`<div class="padd" data-d="${x}"><span>${fmt(x)}: planned ${d.orders[x].pts}</span><input type="number" inputmode="numeric" min="0" max="20" value="${d.orders[x].pts}" aria-label="Points for ${fmt(x)}"><button class="addBtn">Add</button></div>`).join('')
+     +(free.length?`<div class="padd"><select class="md" aria-label="Day">${free.map(x=>`<option value="${x}">${fmt(x)}</option>`).join('')}</select><input class="mp" type="number" inputmode="numeric" min="0" max="20" value="0" aria-label="Points"><button class="addMan">Add</button></div>`:'')
+     +recent.map(x=>`<div class="padd"><span>${fmt(x)}: +${d.awards[x]}</span><button class="rmAw" data-d="${x}">Remove</button></div>`).join('')+'</div>';
+  }).join('');
+}
+$('addPts').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const k=b.closest('.addk').dataset.k,d=load(k),rm=b.classList.contains('rmAw');
+  let pts=0;
+  if(rm)delete d.awards[b.dataset.d];
+  else{
+    const row=b.closest('.padd'),day=b.classList.contains('addMan')?row.querySelector('.md').value:row.dataset.d;
+    pts=parseInt(row.querySelector('input').value,10);
+    if(!isoRe.test(day)||!(pts>=0&&pts<=20)){toast('Enter points from 0 to 20.');return}
+    if(d.awards[day]!==undefined){toast('Already added for that day.');return}
+    d.awards[day]=pts;
+  }
+  if(save(k,d)){renderAdd();refreshHome();toast(rm?'Removed.':`Added +${pts} for ${k}`)}
+});
+$('bkMake').addEventListener('click',()=>{$('bk').value=JSON.stringify({v:1,Chloe:load('Chloe'),Alex:load('Alex')});$('bk').select();toast('Copy this code and keep it safe.')});
+$('bkLoad').addEventListener('click',()=>{
+  try{const j=JSON.parse($('bk').value);if(!j||j.v!==1)throw 0;KIDS.forEach(k=>{if(j[k])save(k,clean(j[k]))});renderAdd();refreshHome();toast('Restored.')}
+  catch{toast('That code did not work.')}
+});
+document.querySelectorAll('.statsBtn').forEach(b=>b.addEventListener('click',()=>{renderStats(b.dataset.k);show('s4')}));
+$('statsBack').addEventListener('click',()=>show('s1'));
+$('unlockBanner').addEventListener('click',e=>{const b=e.target.closest('.yay');if(!b)return;const d=load(b.dataset.k);d.seen=+b.dataset.p;save(b.dataset.k,d);refreshHome()});
+refreshHome();
 $('shareBtn').addEventListener('click',async()=>{
   if(!navigator.share){toast('Sharing isn\'t available here. Use the green button.');return}
   try{await navigator.share({text:msg()})}
