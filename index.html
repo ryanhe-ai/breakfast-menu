@@ -446,6 +446,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheckDat
 // Points are added only by a grown-up (PIN) and live in this iPad's Safari storage.
 // Shared ledger: paste the Google Apps Script web app URL between the quotes to share points across devices.
 const SYNC_URL='https://script.google.com/macros/s/AKfycbz8Cq7Q6itRtbngMRGWgtK6TAQUYGnTtCtJ_VfSBZm9AzEO5YAw35s9HzvHK7ZE78TX/exec';
+const TRACK_FROM='2026-12-17';   // infographics only count breakfasts from this date on
 const REWARDS=[[100,'🎟️'],[250,'🎟️'],[500,'🎟️']];   // [points needed, reward emoji]
 const SCALE=14,KIDS=['Chloe','Alex'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const FOOD={};MENU.forEach(c=>c.items.forEach(it=>{FOOD[it[0]]={e:it[1],s:it[2],k:c.k}}));
@@ -508,7 +509,7 @@ const migrated=()=>{try{return localStorage.getItem('bk_mig')==='1'}catch{return
 const setMig=()=>{try{localStorage.setItem('bk_mig','1')}catch{}};
 function setStatus(){
   const t=!SYNC_URL?' · this device only':lastSync?' · synced '+new Date(lastSync).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):' · not synced yet';
-  $('ver').textContent='Page version 15'+t;
+  $('ver').textContent='Page version 16'+t;
 }
 async function pull(){
   if(!SYNC_URL)return;
@@ -583,17 +584,18 @@ function refreshHome(quiet){
 function renderStats(k){
   const d=load(k),t=totalOf(d),{gain,last}=lastGain(d),from=calm()?t:t-gain;
   const days=[6,5,4,3,2,1,0].map(n=>isoAdd(-n)),prev=[13,12,11,10,9,8,7].map(n=>isoAdd(-n));
-  const plate=(x,g)=>d.orders[x]&&d.orders[x].plate[g];
+  const ok=x=>x>=TRACK_FROM;
+  const plate=(x,g)=>ok(x)&&d.orders[x]&&d.orders[x].plate[g];
   const threes=ds=>ds.reduce((n,x)=>n+MENU.filter(c=>FOOD[plate(x,c.k)]&&FOOD[plate(x,c.k)].s===3).length,0);
-  const nOrders=days.filter(x=>d.orders[x]).length,hasPrev=prev.some(x=>d.orders[x]);
+  const nOrders=days.filter(x=>ok(x)&&d.orders[x]).length,hasPrev=prev.some(x=>ok(x)&&d.orders[x]);
   const lbl=x=>DOW[new Date(x+'T00:00:00Z').getUTCDay()];
   const bars=days.map(x=>{
-    const a=d.awards[x],o=d.orders[x]&&d.orders[x].pts;
+    const a=ok(x)?d.awards[x]:undefined,o=ok(x)&&d.orders[x]?d.orders[x].pts:undefined;
     return `<div class="bcol"><span class="bv">${a!==undefined?a:''}</span><div class="bstack">${o!==undefined?`<div class="bplan" style="height:${Math.min(100,o/SCALE*100)}%"></div>`:''}${a!==undefined?`<div class="bearn${a>=GOAL?' win':''}" style="height:${Math.min(100,a/SCALE*100)}%"></div>`:''}</div><span class="bl">${lbl(x)}</span></div>`;
   }).join('');
   const grid='<span></span>'+days.map(x=>`<span class="ph">${lbl(x)}</span>`).join('')+MENU.map(c=>
     `<span class="pl">${c.ic}</span>`+days.map(x=>{const f=FOOD[plate(x,c.k)];return f?`<span class="pc s${f.s}">${f.e}</span>`:'<span class="pc none"></span>'}).join('')).join('');
-  const tried=new Set(d.tried);Object.values(d.orders).forEach(o=>Object.values(o.plate).forEach(n=>tried.add(n)));
+  const tried=new Set();Object.entries(d.orders).forEach(([x,o])=>{if(ok(x))Object.values(o.plate).forEach(n=>tried.add(n))});
   const all=Object.keys(FOOD).filter(n=>n!=='milk in the bowl'),nTried=all.filter(n=>tried.has(n)).length;
   const cover=MENU.filter(c=>c.k!=='Sip').map(c=>({c,n:days.filter(x=>plate(x,c.k)).length})).sort((a,b)=>a.n-b.n)[0];
   const tip=!nOrders?'Order your first breakfast to start filling in your journey! 🌱':cover.n<nOrders?`Goal this week: pick a ${cover.c.ic} ${cover.c.k} food every day!`:'You picked every Grow Plate group all week! 🌟';
@@ -653,8 +655,8 @@ function renderAdd(){
   const today=isoAdd(0);
   $('addPts').innerHTML=KIDS.map(k=>{
     const d=load(k),t=totalOf(d);
-    const pend=Object.keys(d.orders).filter(x=>x<=today&&d.awards[x]===undefined).sort().slice(-7);
-    const free=[0,1,2,3,4,5,6].map(n=>isoAdd(-n)).filter(x=>d.awards[x]===undefined);
+    const pend=Object.keys(d.orders).filter(x=>x>=TRACK_FROM&&x<=today&&d.awards[x]===undefined).sort().slice(-7);
+    const free=[0,1,2,3,4,5,6].map(n=>isoAdd(-n)).filter(x=>x>=TRACK_FROM&&d.awards[x]===undefined);
     const recent=Object.keys(d.awards).sort().slice(-5).reverse();
     return `<div class="addk" data-k="${k}"><h4>${k}: ${t} points</h4>`
      +pend.map(x=>`<div class="padd" data-d="${x}"><span>${fmt(x)}: planned ${d.orders[x].pts}</span><input type="number" inputmode="numeric" min="0" max="20" value="${d.orders[x].pts}" aria-label="Points for ${fmt(x)}"><button class="addBtn">Add</button></div>`).join('')
