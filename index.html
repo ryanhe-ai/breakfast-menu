@@ -189,7 +189,7 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
         <div class="grow-row" style="margin-top:14px"><button id="lockBtn" class="gbtn">Lock now</button></div>
       </div>
     </details>
-    <p class="ver" id="ver">Page version 19</p>
+    <p class="ver" id="ver">Page version 20</p>
   </div>
 
   <div id="s2" hidden>
@@ -252,7 +252,8 @@ const MENU=[
   ['Berries','🫐',3,'Tiny superheroes that fight germs'],
   ['Surprise fruit (whatever we have)','🍊',2,'A fruity surprise from the kitchen'] ]},
  {k:'Sip',ic:'🥤',sub:'milk every day, to grow tall',items:[
-  ['Cup of milk','🥛',3,'Calcium to grow tall bones'] ]}
+  ['Cup of milk','🥛',3,'Calcium to grow tall bones'],
+  ['Orange juice','🍊',1,'Saturday treat! A small glass, but a whole orange has more goodness',{days:[6],added:'2026-12-18'}] ]}
 ];
 const TAG={3:['+3 points','t3'],2:['+2 points','t2'],1:['+1 point','t1']};
 const GOAL=7,MAX=12;
@@ -286,7 +287,8 @@ function decorate(){
   document.querySelectorAll('.item').forEach(b=>{
     const c=+b.dataset.c,i=+b.dataset.i,it=MENU[c].items[i],o=opt(it),n=b.querySelector('.badge-new');
     b.hidden=!onToday(it);
-    if(b.hidden&&pick[MENU[c].k]&&pick[MENU[c].k][1]===i)delete pick[MENU[c].k];
+    if(b.hidden&&MENU[c].k==='Sip'&&i===1)delete pick.Treat;
+    else if(b.hidden&&pick[MENU[c].k]&&pick[MENU[c].k][1]===i)delete pick[MENU[c].k];
     const lab=fresh(o.back)?'Back on the menu!':fresh(o.added)?'NEW!':'';
     n.textContent=lab;n.hidden=!lab;b.classList.toggle('isnew',!!lab);
   });
@@ -327,8 +329,9 @@ function check(){
 function update(){
   document.querySelectorAll('.item').forEach(b=>{
     const c=MENU[b.dataset.c].k;
-    b.setAttribute('aria-pressed',pick[c]&&pick[c][1]==b.dataset.i?'true':'false');
-    b.classList.toggle('off',c==='Sip'&&bowl());
+    const on=c==='Sip'&&b.dataset.i==='1'?!!pick.Treat:pick[c]&&pick[c][1]==b.dataset.i;
+    b.setAttribute('aria-pressed',on?'true':'false');
+    b.classList.toggle('off',c==='Sip'&&b.dataset.i==='0'&&bowl());
   });
   $('sub3').textContent=bowl()?'milk is already in your bowl, +2 points 🥣':MENU[3].sub;
   const t=total();
@@ -353,7 +356,7 @@ function msg(){
   const lines=[`🍳 Breakfast order for ${dateTxt}`,`Ordered by: ${who}`,''];
   MENU.forEach(c=>{
     const p=pick[c.k];
-    lines.push(`${c.ic} ${c.k}: ${p?MENU[p[0]].items[p[1]][0]:c.k==='Sip'&&bowl()?'milk in the bowl':'no thanks'}`);
+    lines.push(`${c.ic} ${c.k}: ${(p?MENU[p[0]].items[p[1]][0]:c.k==='Sip'&&bowl()?'milk in the bowl':'no thanks')+(c.k==='Sip'&&pick.Treat?' + Orange juice':'')}`);
   });
   const t=total();
   lines.push('',t>=GOAL?`🏆 ${who} scored ${t} points and won breakfast!`:`⭐ ${who} scored ${t} points`);
@@ -389,6 +392,7 @@ $('swap').addEventListener('click',()=>show('s1'));
 $('menu').addEventListener('click',e=>{
   const b=e.target.closest('.item');if(!b)return;
   const c=+b.dataset.c,i=+b.dataset.i,k=MENU[c].k;
+  if(k==='Sip'&&i===1){if(pick.Treat)delete pick.Treat;else pick.Treat=[c,i];update();if(pick.Treat){$('pts').classList.add('bump');toast('+1 point! Milk still comes first 🥛')}return}
   if(k==='Sip'){toast(bowl()?'Your milk is already in your bowl! 🥣':'Milk is a must! 🥛 It helps you grow tall.');return}
   const before=total();
   if(pick[k]&&pick[k][1]===i)delete pick[k];else pick[k]=[c,i];
@@ -403,9 +407,10 @@ $('menu').addEventListener('click',e=>{
 $('review').addEventListener('click',()=>{
   $('tTitle').textContent=`${who}'s breakfast for ${dateTxt}`;
   $('tRows').innerHTML=MENU.map(c=>{
-    const p=pick[c.k];if(!p)return c.k==='Sip'&&bowl()?`<div class="row"><span>🥛</span><div>Milk in the bowl<em>${c.ic} ${c.k} · ★★</em></div></div>`:'';
+    const p=pick[c.k],oj=c.k==='Sip'&&pick.Treat?`<div class="row"><span>🍊</span><div>Orange juice<em>${c.ic} ${c.k} · ★</em></div></div>`:'';
+    if(!p)return (c.k==='Sip'&&bowl()?`<div class="row"><span>🥛</span><div>Milk in the bowl<em>${c.ic} ${c.k} · ★★</em></div></div>`:'')+oj;
     const it=MENU[p[0]].items[p[1]];
-    return `<div class="row"><span>${it[1]}</span><div>${it[0]}<em>${c.ic} ${c.k} · ${'★'.repeat(it[2])}</em></div></div>`;
+    return `<div class="row"><span>${it[1]}</span><div>${it[0]}<em>${c.ic} ${c.k} · ${'★'.repeat(it[2])}</em></div></div>`+oj;
   }).join('');
   const t=total();
   $('tStars').textContent=`⭐ ${t} points`;
@@ -478,7 +483,7 @@ function clean(x){
   for(const [d,v] of Object.entries(x.orders||{})){
     if(!isoRe.test(d)||!v||typeof v!=='object')continue;
     const plate={};
-    for(const c of MENU){const n=v.plate&&v.plate[c.k];if(FOOD[n]&&FOOD[n].k===c.k)plate[c.k]=n}
+    for(const c of MENU){const n=v.plate&&v.plate[c.k];if(typeof n!=='string')continue;const ps=n.split(' + ');if(ps.length<=2&&ps.every(q=>FOOD[q]&&FOOD[q].k===c.k))plate[c.k]=n}
     o.orders[d]={pts:Math.max(0,Math.min(20,Math.round(+v.pts)||0)),plate};
   }
   o.tried=(Array.isArray(x.tried)?x.tried:[]).filter(n=>FOOD[n]&&n!=='milk in the bowl').slice(0,60);
@@ -492,10 +497,10 @@ const totalOf=d=>Object.values(d.awards).reduce((a,b)=>a+b,0);
 let statsKid='',sessionPin='';
 function recordOrder(){
   const d=load(who),plate={};
-  for(const c of MENU){const p=pick[c.k];if(p)plate[c.k]=MENU[p[0]].items[p[1]][0];else if(c.k==='Sip'&&bowl())plate.Sip='milk in the bowl'}
+  for(const c of MENU){const p=pick[c.k];if(p)plate[c.k]=MENU[p[0]].items[p[1]][0];else if(c.k==='Sip'&&bowl())plate.Sip='milk in the bowl';if(c.k==='Sip'&&pick.Treat)plate.Sip=(plate.Sip||'')+' + Orange juice'}
   d.orders[iso(hk)]={pts:total(),plate};
   const old=isoAdd(-120);Object.keys(d.orders).forEach(x=>{if(x<old)delete d.orders[x]});
-  d.tried=[...new Set([...d.tried,...Object.values(plate).filter(n=>n!=='milk in the bowl')])];
+  d.tried=[...new Set([...d.tried,...Object.values(plate).flatMap(n=>n.split(' + ')).filter(n=>n!=='milk in the bowl')])];
   save(who,d);
   queueOrder(who,iso(hk),total(),plate);
 }
@@ -525,7 +530,7 @@ const migrated=()=>{try{return localStorage.getItem('bk_mig')==='1'}catch{return
 const setMig=()=>{try{localStorage.setItem('bk_mig','1')}catch{}};
 function setStatus(){
   const t=!SYNC_URL?' · this device only':lastSync?' · synced '+new Date(lastSync).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):' · not synced yet';
-  $('ver').textContent='Page version 19'+t;
+  $('ver').textContent='Page version 20'+t;
 }
 async function pull(){
   if(!SYNC_URL)return;
@@ -601,7 +606,7 @@ function renderStats(k){
   const d=load(k),t=totalOf(d),{gain,last}=lastGain(d),from=calm()?t:t-gain;
   const s0=Math.max(-6,Math.round((Date.parse(TRACK_FROM+'T00:00:00Z')-Date.parse(isoAdd(0)+'T00:00:00Z'))/864e5)),days=[0,1,2,3,4,5,6].map(i=>isoAdd(s0+i)),prev=[7,6,5,4,3,2,1].map(i=>isoAdd(s0-i));
   const ok=x=>x>=TRACK_FROM;
-  const plate=(x,g)=>d.orders[x]&&d.orders[x].plate[g];
+  const plate=(x,g)=>d.orders[x]&&d.orders[x].plate[g]&&d.orders[x].plate[g].split(' + ')[0];
   const threes=ds=>ds.reduce((n,x)=>n+MENU.filter(c=>FOOD[plate(x,c.k)]&&FOOD[plate(x,c.k)].s===3).length,0);
   const nOrders=days.filter(x=>ok(x)&&d.orders[x]).length,hasPrev=prev.some(x=>ok(x)&&d.orders[x]);
   const lbl=x=>DOW[new Date(x+'T00:00:00Z').getUTCDay()];
@@ -611,7 +616,7 @@ function renderStats(k){
   }).join('');
   const grid='<span></span>'+days.map(x=>`<span class="ph">${lbl(x)}</span>`).join('')+MENU.map(c=>
     `<span class="pl">${c.ic}</span>`+days.map(x=>{const f=FOOD[plate(x,c.k)];return f?`<span class="pc s${f.s}">${f.e}</span>`:'<span class="pc none"></span>'}).join('')).join('');
-  const tried=new Set();Object.entries(d.orders).forEach(([x,o])=>{Object.values(o.plate).forEach(n=>tried.add(n))});(d.tried||[]).forEach(n=>tried.add(n));
+  const tried=new Set();Object.entries(d.orders).forEach(([x,o])=>{Object.values(o.plate).forEach(n=>n.split(' + ').forEach(q=>tried.add(q)))});(d.tried||[]).forEach(n=>tried.add(n));
   const all=Object.keys(FOOD).filter(n=>n!=='milk in the bowl'),nTried=all.filter(n=>tried.has(n)).length;
   const cover=MENU.filter(c=>c.k!=='Sip').map(c=>({c,n:days.filter(x=>plate(x,c.k)).length})).sort((a,b)=>a.n-b.n)[0];
   const tip=!nOrders?'Order your first breakfast to start filling in your journey! 🌱':cover.n<nOrders?`Goal this week: pick a ${cover.c.ic} ${cover.c.k} food every day!`:'You picked every Grow Plate group all week! 🌟';
