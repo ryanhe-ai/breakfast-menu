@@ -122,6 +122,8 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
 .av.sm{width:30px;height:30px;vertical-align:middle;background:#fff;border-radius:50%}
 .who .pick>span{display:block;line-height:0}
 .badge-new{position:absolute;top:-12px;left:10px;background:var(--tom);color:#fff;font-weight:800;font-size:15px;border-radius:99px;padding:2px 12px;transform:rotate(-4deg);box-shadow:0 3px 0 #0003;animation:wig 1.6s ease-in-out infinite}
+.gone{display:block;margin-top:8px;background:#d62828;color:#fff;font-weight:800;font-size:15px;border-radius:99px;padding:3px 12px;text-align:center}
+.gone[hidden]{display:none}
 .item.isnew{border-color:var(--tom);margin-top:8px}
 @keyframes wig{50%{transform:rotate(4deg) scale(1.08)}}
 .who img{width:130px;height:130px;border-radius:50%;object-fit:cover;border:5px solid #fff}
@@ -187,7 +189,7 @@ a.btn,.acts button{display:flex;align-items:center;justify-content:center;gap:10
         <div class="grow-row" style="margin-top:14px"><button id="lockBtn" class="gbtn">Lock now</button></div>
       </div>
     </details>
-    <p class="ver" id="ver">Page version 18</p>
+    <p class="ver" id="ver">Page version 19</p>
   </div>
 
   <div id="s2" hidden>
@@ -277,7 +279,7 @@ const fresh=str=>{if(!str)return false;const a=ageDays(str);return a>=0&&a<7};
 const onToday=it=>!opt(it).days||opt(it).days.includes(hk.getUTCDay());
 const stars=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
 $('menu').innerHTML=MENU.map((c,ci)=>`<section><h3>${c.ic} ${c.k} <small id="sub${ci}">${c.sub}</small></h3><div class="grid">${
- c.items.map((it,ii)=>`<button class="item" aria-pressed="false" data-c="${ci}" data-i="${ii}"><span class="badge-new" hidden></span><span class="e">${it[1]}</span><b>${it[0]}</b><span class="st" aria-label="${it[2]} points">${stars(it[2])}</span><span class="tag ${TAG[it[2]][1]}">${TAG[it[2]][0]}</span><span class="why">${it[3]}</span></button>`).join('')
+ c.items.map((it,ii)=>`<button class="item" aria-pressed="false" data-c="${ci}" data-i="${ii}"><span class="badge-new" hidden></span><span class="e">${it[1]}</span><b>${it[0]}</b><span class="st" aria-label="${it[2]} points">${stars(it[2])}</span><span class="tag ${TAG[it[2]][1]}">${TAG[it[2]][0]}</span><span class="why">${it[3]}</span><span class="gone" hidden></span></button>`).join('')
 }</div></section>`).join('');
 $('goalMark').style.left=(GOAL/MAX*100)+'%';
 function decorate(){
@@ -288,7 +290,21 @@ function decorate(){
     const lab=fresh(o.back)?'Back on the menu!':fresh(o.added)?'NEW!':'';
     n.textContent=lab;n.hidden=!lab;b.classList.toggle('isnew',!!lab);
   });
+  goneTick();
 }
+// "Saturday only" items: countdown to Hong Kong midnight, when the breakfast date rolls on and the item vanishes
+function goneTick(){
+  const ms=Math.max(0,Date.UTC(hk.getUTCFullYear(),hk.getUTCMonth(),hk.getUTCDate())-8*3600e3-Date.now());
+  document.querySelectorAll('.item').forEach(b=>{
+    const it=MENU[+b.dataset.c].items[+b.dataset.i],o=opt(it),g=b.querySelector('.gone');
+    if(!g)return;
+    if(!o.days||b.hidden){g.hidden=true;return}
+    const day=DAYS[o.days[0]].replace(/^./,x=>x);
+    const h=Math.floor(ms/3600e3),m=Math.floor(ms%3600e3/60e3);
+    g.textContent=`⏳ ${day} only! Gone in ${h}h ${m}m`;g.hidden=false;
+  });
+}
+setInterval(goneTick,30000);
 decorate();
 
 const bowl=()=>!!pick.Fuel&&/with milk/.test(MENU[pick.Fuel[0]].items[pick.Fuel[1]][0]);
@@ -509,7 +525,7 @@ const migrated=()=>{try{return localStorage.getItem('bk_mig')==='1'}catch{return
 const setMig=()=>{try{localStorage.setItem('bk_mig','1')}catch{}};
 function setStatus(){
   const t=!SYNC_URL?' · this device only':lastSync?' · synced '+new Date(lastSync).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):' · not synced yet';
-  $('ver').textContent='Page version 18'+t;
+  $('ver').textContent='Page version 19'+t;
 }
 async function pull(){
   if(!SYNC_URL)return;
